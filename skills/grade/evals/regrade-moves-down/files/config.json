@@ -1,0 +1,1 @@
+{ "target": "https://status.example.com/health", "timeout_ms": 0, "retries": 3 }

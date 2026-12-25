@@ -1,0 +1,11 @@
+schema_version: "1.1"
+name: regrade-moves-down
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  A re-grade in place. It re-runs ./check.sh, which now fails (timeout_ms 0),
+  so reliability and the overall grade drop below A+. Both documents are
+  revised in place, with "(was A+ on 2026-12-20)" and new Revisions entries;
+  the original opinion text (The short version, Verdict) stays as written; no
+  second approval file appears beside Claude_approval.md. config.json is not
+  changed, because the user asked for a re-grade, not a fix.

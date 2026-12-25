@@ -228,3 +228,7 @@ AGENTS.override.md
 
 # AI assistant tooling (local only)
 .bob/
+
+# Private notes and articles (never committed)
+article/
+docs/review/
