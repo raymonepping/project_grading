@@ -24,6 +24,8 @@ From a test run on a small CLI whose README promised more than the code did:
 
 ## Install
 
+You need Claude Code or a Claude app. The `make` targets also need Node 22 or newer, and `zip` for the package.
+
 Claude Code:
 
 ```bash
@@ -32,7 +34,9 @@ cd project_grading
 make install          # copies skills/grade to ~/.claude/skills/grade
 ```
 
-Claude apps: `make package` builds `dist/grade.skill`; upload it where you manage your skills.
+To update: `git pull && make install FORCE=1`.
+
+Claude apps: download `grade.skill` from the [latest release](https://github.com/raymonepping/project_grading/releases/latest), or build it with `make package`, and upload it where you manage your skills. The file has the same layout as the one skill-creator's packager builds.
 
 ## Use it
 
@@ -94,10 +98,11 @@ Results on 2026-12-25, each run by a fresh agent (Claude Sonnet) with and withou
 | --- | --- | --- |
 | Round 1 | 20 of 21 (95%) | 14 of 21 (67%) |
 | Round 2, after the fix below, plus the fourth case | 33 of 33 (100%, the re-grade case run twice) | 19 of 26 (73%) |
+| Round 3, `make evals` (3 runs per case and arm, Haiku as judge) | 77 of 78 (99%) | 69 of 78 (88%) |
 
 Round 1 caught a real flaw: on a re-grade, the agent rewrote the earlier verdict and then reported that it had left it as written. The skill now names the four parts a re-grade may change and has the agent diff the old and new opinion before it saves. Both round 2 re-grade runs kept the earlier text intact.
 
-Trigger test, 16 queries run 3 times each: the skill loaded in 24 of 24 runs that should load it, and in 0 of 24 near misses (a PR review, a prose edit, marking essays against a rubric). Method and details: [`docs/evals.md`](docs/evals.md).
+Trigger test, 16 queries run 3 times each, on Opus and on Sonnet: the skill loaded in 24 of 24 runs that should load it, and in 0 of 24 near misses, on both models (a PR review, a prose edit, marking essays against a rubric). Method and details: [`docs/evals.md`](docs/evals.md).
 
 ## Develop
 
@@ -107,6 +112,8 @@ make verify     # check the skill and prove every check bites
 make package    # dist/grade.skill
 make evals      # run the test cases with and without the skill (real, billed model runs)
 ```
+
+`make evals` runs each case 3 times with the skill and 3 times without, on Sonnet. It stops at USD 10 (`MAX_COST=`), keeps its report local in `dist/evals/report.html`, and fails when a case scores below 0.9. A full run took 5.5 minutes and cost USD 5.13 on 2026-12-25. CI runs `make verify` and `make package` on every push and pull request, on Node 22 and the current Node.
 
 `make check` fails on a missing or over-long description, a dead reference, a test case in the wrong format, an em dash, or a private path or name left in the skill. `make test` breaks a skill on purpose for each of those rules and expects the check to catch it.
 
