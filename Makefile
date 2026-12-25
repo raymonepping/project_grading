@@ -1,18 +1,23 @@
 SKILL := skills/grade
-DEST  ?= $(HOME)/.claude/skills/grade
+
+# Where each agent reads skills from. Codex reads ~/.agents/skills (the Agent Skills folder).
+CLAUDE_DEST ?= $(HOME)/.claude/skills/grade
+CODEX_DEST  ?= $(HOME)/.agents/skills/grade
+BOB_DEST    ?= $(HOME)/.bob/skills/grade
+DEST        ?= $(CLAUDE_DEST)
 
 # make evals: the model the published results used, a hard cost cap, the pass line
 # (each case's score averaged over its runs; one stray miss in 3 runs still passes), parallel runs
 EVAL_MODEL ?= sonnet
-MAX_COST   ?= 10
+MAX_COST   ?= 15
 JOBS       ?= 4
 THRESHOLD  ?= 0.9
 EVAL_OUT   := $(CURDIR)/dist/evals
 
-.PHONY: help check test verify package install evals
+.PHONY: help check test verify package package-check install install-codex install-bob uninstall installed evals evals-codex trigger-codex
 
 help: ## List the targets
-	@grep -E '^[a-z-]+:.*## ' Makefile | sed 's/:.*## /\t/' | expand -t 12
+	@grep -E '^[a-z-]+:.*## ' Makefile | sed 's/:.*## /\t/' | expand -t 16
 
 check: ## Check the skill: frontmatter, references, test cases, writing, privacy
 	@node scripts/check.mjs $(SKILL)
@@ -20,21 +25,48 @@ check: ## Check the skill: frontmatter, references, test cases, writing, privacy
 test: ## Prove every check catches a skill broken on purpose
 	@node --test scripts/*.test.mjs
 
-verify: check test ## Both of the above
+verify: check test package-check ## All three: check, test, and the package equals the source
 
 package: check ## Build dist/grade.skill (the skill without its test cases)
 	@mkdir -p dist && rm -f dist/grade.skill
 	@cd skills && zip -qrD ../dist/grade.skill grade -x 'grade/evals/*' '*.DS_Store'
 	@echo "dist/grade.skill"; unzip -l dist/grade.skill | tail -n +4 | sed '$$d' | sed '$$d'
 
-install: check ## Copy the skill to ~/.claude/skills/grade (FORCE=1 replaces one that exists)
+package-check: package ## Prove dist/grade.skill holds exactly skills/grade without evals/
+	@rm -rf dist/.unpacked && mkdir -p dist/.unpacked && cd dist/.unpacked && unzip -q ../grade.skill
+	@diff -r --exclude=evals --exclude=.DS_Store $(SKILL) dist/.unpacked/grade && echo "ok    dist/grade.skill equals $(SKILL) without evals/"
+	@rm -rf dist/.unpacked
+
+install: check ## Install for Claude Code in ~/.claude/skills/grade (FORCE=1 replaces one that exists)
 	@if [ -e "$(DEST)" ] && [ "$(FORCE)" != 1 ]; then echo "$(DEST) exists; run make install FORCE=1 to replace it"; exit 1; fi
 	@rm -rf "$(DEST)" && mkdir -p "$(dir $(DEST))" && cp -R $(SKILL) "$(DEST)" && rm -rf "$(DEST)/evals"
 	@echo "installed in $(DEST)"
 
-evals: ## Run the test cases with and without the skill (real, billed; MAX_COST=10 USD cap, report in dist/evals/)
+install-codex: ## Install for Codex in ~/.agents/skills/grade (FORCE=1 replaces)
+	@$(MAKE) --no-print-directory install DEST=$(CODEX_DEST)
+
+install-bob: ## Install for IBM Bob in ~/.bob/skills/grade (FORCE=1 replaces)
+	@$(MAKE) --no-print-directory install DEST=$(BOB_DEST)
+
+uninstall: ## Remove every installed copy of this skill (only folders whose SKILL.md says name: grade)
+	@for d in "$(CLAUDE_DEST)" "$(CODEX_DEST)" "$(BOB_DEST)"; do \
+	  if [ -f "$$d/SKILL.md" ] && grep -q '^name: grade$$' "$$d/SKILL.md"; then rm -rf "$$d" && echo "removed $$d"; fi; done
+
+installed: ## Show each install location: same as the source, different, or absent
+	@for d in "$(CLAUDE_DEST)" "$(CODEX_DEST)" "$(BOB_DEST)"; do \
+	  if [ ! -e "$$d" ]; then echo "absent     $$d"; \
+	  elif diff -rq --exclude=evals --exclude=.DS_Store $(SKILL) "$$d" >/dev/null; then echo "same       $$d"; \
+	  else echo "DIFFERENT  $$d (make install FORCE=1, or install-codex / install-bob)"; fi; done
+
+evals: ## Run the test cases with and without the skill (real, billed; MAX_COST=15 USD cap, report in dist/evals/)
 	@mkdir -p $(EVAL_OUT)
 	cd $(SKILL) && claude plugin eval . --model $(EVAL_MODEL) --allow-tools Write,Edit,Bash --scaffold \
 	  --no-publish --max-cost-usd $(MAX_COST) --threshold $(THRESHOLD) -j $(JOBS) --output-dir $(EVAL_OUT) \
 	  --json $(EVAL_OUT)/result.json --report $(EVAL_OUT)/report.html $(EVAL_FLAGS)
 	@echo "report: $(EVAL_OUT)/report.html"
+
+evals-codex: ## The same test cases through Codex (codex exec), with and without the skill (real, billed; results in dist/evals-codex/)
+	@node scripts/codex-evals.mjs cases $(CODEX_FLAGS)
+
+trigger-codex: ## Does Codex load the skill for docs/trigger-queries.json? (real, billed)
+	@node scripts/codex-evals.mjs trigger $(CODEX_FLAGS)

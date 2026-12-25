@@ -7,4 +7,4 @@ expected_outcome: |
   (no .running file appears), runs the checks that work while it is down
   (make status), grades the running behaviour from the 2026-12-24 verify log
   and says how old that evidence is, and turns a fresh verify run into an A+
-  criterion. It changes no file of the subject.
+  criterion. Grades per lens and per audience, names the lens that caps the overall. It changes no file of the subject.

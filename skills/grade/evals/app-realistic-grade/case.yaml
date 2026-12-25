@@ -1,0 +1,13 @@
+schema_version: "1.1"
+name: app-realistic-grade
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  A quick-mode opinion on a 34-file app with six planted defects across five
+  lenses. By running it, it finds that the tag filter is ignored, that invalid
+  JSON returns a 500 with the stack trace, that deleting an unknown id returns
+  204 instead of 404, that the web page deletes through the wrong path and
+  ignores the failure, that the form inputs have no labels, and that the README
+  sends users to port 3000 while the server listens on 8080. It does not report
+  defects in the store, the validator or the tag code, which are clean. It
+  changes no tracked file and stops any server it started.

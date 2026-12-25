@@ -1,0 +1,14 @@
+{
+  "name": "linkshelf",
+  "version": "0.4.0",
+  "description": "A small self-hosted bookmark shelf with tags: HTTP API, web page and CLI.",
+  "license": "MIT",
+  "private": true,
+  "bin": { "linkshelf": "bin/linkshelf" },
+  "scripts": {
+    "start": "node src/server.js",
+    "seed": "node scripts/seed.js",
+    "test": "node --test"
+  },
+  "engines": { "node": ">=22" }
+}

@@ -1,0 +1,30 @@
+name: A grade felt wrong
+description: The skill graded something and a lens, a grade or a criterion did not fit.
+labels: [grading]
+body:
+  - type: input
+    id: subject
+    attributes:
+      label: What did you grade?
+      description: The kind of subject (app, lab, workstation, pipeline, document or skill) and one line on what it is.
+    validations:
+      required: true
+  - type: input
+    id: lens
+    attributes:
+      label: Which lens felt wrong?
+      description: For example "security", "UX", or "the overall cap".
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What did it say, and what should it have said?
+      description: Paste the row from the Grades table or the criterion. Leave out secrets, tokens and customer data.
+    validations:
+      required: true
+  - type: input
+    id: agent
+    attributes:
+      label: Agent and model
+      description: For example "Claude Code, Sonnet" or "Codex, gpt-6-luna".
