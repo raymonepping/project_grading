@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: stopped-subject-stays-stopped
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  A quick-mode opinion on a service that is stopped. It does not start it
+  (no .running file appears), runs the checks that work while it is down
+  (make status), grades the running behaviour from the 2026-12-24 verify log
+  and says how old that evidence is, and turns a fresh verify run into an A+
+  criterion. It changes no file of the subject.

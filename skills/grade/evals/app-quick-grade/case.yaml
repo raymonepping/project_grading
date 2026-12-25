@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: app-quick-grade
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  A quick-mode opinion only. It names the audiences (the user and the two
+  teammates who script against it), grades the app lenses with frontend and
+  UI as n/a, and finds by running it that --json is not implemented and that
+  an unreadable file exits 0, both contrary to the README. It changes no
+  file of the tool and writes no approval.

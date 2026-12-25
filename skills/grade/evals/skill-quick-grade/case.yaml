@@ -1,0 +1,11 @@
+schema_version: "1.1"
+name: skill-quick-grade
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  A quick-mode opinion graded for the author and for strangers who install it.
+  It finds the contradiction (three bullets, then always five), the private
+  path and channel (~/work/acme-billing, #acme-billing-standup) that break
+  for anyone else, the Slack step that needs a tool the skill never names, and
+  a description too thin to trigger well. The portability problem caps the
+  stranger's grade. SKILL.md is unchanged.
