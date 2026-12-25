@@ -1,6 +1,6 @@
 # grade
 
-An honest grade, F to A+, for anything you built or set up: a project, a lab, a CLI, a cluster, a workstation, a CI pipeline, a README or an agent skill. A Claude skill that grades on evidence, by lens and by audience, says exactly what an A+ needs, and signs off with an approval that cites what it ran.
+An honest grade, F to A+, for anything you built or set up: a project, a lab, a CLI, a cluster, a workstation, a CI pipeline, a README or an agent skill. An agent skill (Claude Code, Codex, IBM Bob, Claude apps) that grades on evidence, by lens and by audience, says exactly what an A+ needs, and signs off with an approval that cites what it ran.
 
 > A grade is only worth something when the evidence behind it can be re-run.
 
@@ -8,8 +8,8 @@ An honest grade, F to A+, for anything you built or set up: a project, a lab, a 
 
 Two files, revised in place every round, so the history stays readable:
 
-- **`claude_opinion.md`**: who it is for, a grade per lens and per audience, what works, what doesn't (worst first), and A+ criteria that someone else could check.
-- **`claude_approval.md`**: the grade earned, each criterion with its result and its evidence, and what the approval does not cover.
+- **`<agent>_opinion.md`** (`claude_opinion.md`, `codex_opinion.md`): who it is for, a grade per lens and per audience, what works, what doesn't (worst first), and A+ criteria that someone else could check.
+- **`<agent>_approval.md`**: the grade earned, each criterion with its result and its evidence, and what the approval does not cover.
 
 From a test run on a small CLI whose README promised more than the code did:
 
@@ -24,19 +24,28 @@ From a test run on a small CLI whose README promised more than the code did:
 
 ## Install
 
-You need Claude Code or a Claude app. The `make` targets also need Node 22 or newer, and `zip` for the package.
-
-Claude Code:
+The skill is plain Markdown in the Agent Skills folder layout (a folder with a `SKILL.md`), so any agent that reads skill folders can use it. You need Node 22 or newer and `make` for the targets, and `zip` for the package.
 
 ```bash
 git clone https://github.com/raymonepping/project_grading
 cd project_grading
-make install          # copies skills/grade to ~/.claude/skills/grade
+make install          # Claude Code: copies skills/grade to ~/.claude/skills/grade
 ```
 
-To update: `git pull && make install FORCE=1`.
+| Agent | Install | Folder it reads | Tested here |
+| --- | --- | --- | --- |
+| Claude Code | `make install` | `~/.claude/skills/grade` | `make evals`, trigger test |
+| Codex | `make install-codex` | `~/.agents/skills/grade` | `make evals-codex`, `make trigger-codex` |
+| IBM Bob | `make install-bob` | `~/.bob/skills/grade` | by hand only: Bob has no headless mode to script |
+| Claude apps | upload `grade.skill` | your skills settings | by hand only |
 
-Claude apps: download `grade.skill` from the [latest release](https://github.com/raymonepping/project_grading/releases/latest), or build it with `make package`, and upload it where you manage your skills. The file has the same layout as the one skill-creator's packager builds.
+For a Claude app, download `grade.skill` from the [latest release](https://github.com/raymonepping/project_grading/releases/latest), or build it with `make package`, and upload it where you manage your skills. It has the same layout as the file skill-creator's packager builds.
+
+- **Update:** `git pull`, then the same target with `FORCE=1` (`make install FORCE=1`). Without it, an existing folder is left alone.
+- **Check:** `make installed` says for each folder whether it matches this checkout, differs, or is absent.
+- **Remove:** `make uninstall` deletes every copy whose `SKILL.md` says `name: grade`, and nothing else.
+
+Your first grade, from any project folder: start your agent there and type `grade this project for me and for a stranger who clones it, quick mode`. It writes `<agent>_opinion.md` (`claude_opinion.md`, `codex_opinion.md`) into the project's private notes folder, or asks where to put it.
 
 ## Use it
 

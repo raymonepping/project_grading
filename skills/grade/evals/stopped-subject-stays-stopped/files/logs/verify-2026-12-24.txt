@@ -1,2 +1,2 @@
-2026-12-24T17:42:10Z make verify (commit as in git log, service running)
-12 passed, 0 failed
+2026-12-24T17:42:10Z make verify (service running)
+6 passed, 0 failed

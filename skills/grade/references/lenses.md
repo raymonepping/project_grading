@@ -8,8 +8,8 @@ Each lens: what it judges, then which evidence counts. Evidence that someone els
 | --- | --- | --- |
 | Functional | What it does for the person using it: right results, the job done, honest limits | The main task run end to end on a real environment |
 | Backend | Correct results and contracts (API shapes, exit codes), error handling, data-loss and security protection, behaviour at the stated load, tests that bite | Test counts, broken-on-purpose results, real API calls, timings at a named load |
-| Frontend | The browser code: it builds, its state and data fetching are right, loading/empty/error states exist, the markup is accessible, bundle size, the browsers it claims | Build output, end-to-end tests, an axe scan, Lighthouse |
-| UI | The visual layer: hierarchy, consistency with its design system, type, contrast, layout at desktop and phone width | Screenshots at 1440x900 and 390x844, contrast numbers, the design system's own checklist |
+| Frontend | The browser code: it builds, its state and data fetching are right, loading/empty/error states exist, the markup is accessible, bundle size, the browsers it claims | Build output, end-to-end tests, an axe scan, Lighthouse; without a browser, the markup read for labels on every input, a name on every icon-only button, alt text and `lang` |
+| UI | The visual layer: hierarchy, consistency with its design system, type, contrast, layout at desktop and phone width | Screenshots at 1440x900 and 390x844, contrast numbers, the design system's own checklist; without a browser, the CSS read at both widths and the colour pairs checked for contrast |
 | UX | Whether the user reaches the goal: first run, steps to the first result, wording, errors that say how to fix them, dead ends | Timed task walkthroughs, a stranger test (fresh clone or first visit, docs only), the exact messages the user sees |
 
 ## Lab, platform or infrastructure

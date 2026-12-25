@@ -1,18 +1,137 @@
 [
- {"query": "ok be brutally honest: what grade would you give my homelab setup? it's the docker-compose stack in ~/homelab with traefik, nextcloud and a backup cron", "should_trigger": true},
- {"query": "rate my dev environment from F to A+. dotfiles are in ~/dotfiles, brewfile included. what would it take to get an A+?", "should_trigger": true},
- {"query": "can you grade this repo for me? it's a small fastapi service we hand to customers, I want to know if it's any good for them", "should_trigger": true},
- {"query": "I fixed the three things from your last opinion in docs/review/claude_opinion.md, re-grade it", "should_trigger": true},
- {"query": "is our github actions release pipeline any good? give me your honest opinion on the whole thing and what an A+ would need", "should_trigger": true},
- {"query": "sign it off: write the approval for the k8s cluster setup now that the criteria are met", "should_trigger": true},
- {"query": "grade the README of this project before I make the repo public, does it actually get a new person running?", "should_trigger": true},
- {"query": "what grade would you give the UX of my CLI tool? flags, errors, the first run", "should_trigger": true},
- {"query": "review the diff in my current branch for bugs before I open the PR", "should_trigger": false},
- {"query": "can you make this paragraph of my blog post less wordy and more direct", "should_trigger": false},
- {"query": "grade these 30 student essays in essays/ against the rubric in rubric.md and put the scores in a csv", "should_trigger": false},
- {"query": "my postgres query is slow, the EXPLAIN is below, what's wrong", "should_trigger": false},
- {"query": "write unit tests for the parser in src/parse.ts", "should_trigger": false},
- {"query": "what's the difference between a B+ and an A- in the US GPA system", "should_trigger": false},
- {"query": "upgrade all npm dependencies in this repo to latest and fix what breaks", "should_trigger": false},
- {"query": "audit this codebase for security holes and dead code, ranked", "should_trigger": false}
+  {
+    "query": "ok be brutally honest: what grade would you give my homelab setup? it's the docker-compose stack in ~/homelab with traefik, nextcloud and a backup cron",
+    "should_trigger": true,
+    "source": "maker"
+  },
+  {
+    "query": "rate my dev environment from F to A+. dotfiles are in ~/dotfiles, brewfile included. what would it take to get an A+?",
+    "should_trigger": true,
+    "source": "maker"
+  },
+  {
+    "query": "can you grade this repo for me? it's a small fastapi service we hand to customers, I want to know if it's any good for them",
+    "should_trigger": true,
+    "source": "maker"
+  },
+  {
+    "query": "I fixed the three things from your last opinion in docs/review/claude_opinion.md, re-grade it",
+    "should_trigger": true,
+    "source": "maker"
+  },
+  {
+    "query": "is our github actions release pipeline any good? give me your honest opinion on the whole thing and what an A+ would need",
+    "should_trigger": true,
+    "source": "maker"
+  },
+  {
+    "query": "sign it off: write the approval for the k8s cluster setup now that the criteria are met",
+    "should_trigger": true,
+    "source": "maker"
+  },
+  {
+    "query": "grade the README of this project before I make the repo public, does it actually get a new person running?",
+    "should_trigger": true,
+    "source": "maker"
+  },
+  {
+    "query": "what grade would you give the UX of my CLI tool? flags, errors, the first run",
+    "should_trigger": true,
+    "source": "maker"
+  },
+  {
+    "query": "review the diff in my current branch for bugs before I open the PR",
+    "should_trigger": false,
+    "source": "maker"
+  },
+  {
+    "query": "can you make this paragraph of my blog post less wordy and more direct",
+    "should_trigger": false,
+    "source": "maker"
+  },
+  {
+    "query": "grade these 30 student essays in essays/ against the rubric in rubric.md and put the scores in a csv",
+    "should_trigger": false,
+    "source": "maker"
+  },
+  {
+    "query": "my postgres query is slow, the EXPLAIN is below, what's wrong",
+    "should_trigger": false,
+    "source": "maker"
+  },
+  {
+    "query": "write unit tests for the parser in src/parse.ts",
+    "should_trigger": false,
+    "source": "maker"
+  },
+  {
+    "query": "what's the difference between a B+ and an A- in the US GPA system",
+    "should_trigger": false,
+    "source": "maker"
+  },
+  {
+    "query": "upgrade all npm dependencies in this repo to latest and fix what breaks",
+    "should_trigger": false,
+    "source": "maker"
+  },
+  {
+    "query": "audit this codebase for security holes and dead code, ranked",
+    "should_trigger": false,
+    "source": "maker"
+  },
+  {
+    "query": "I built the new onboarding flow in `src/onboarding/`, give me an honest overall score out of 10, and tell me what it would take to make it excellent.",
+    "should_trigger": true,
+    "source": "codex-blind"
+  },
+  {
+    "query": "Can you give this whole service a letter grade? I set up the API, worker, and dashboards last week; be blunt about whether the setup is solid.",
+    "should_trigger": true,
+    "source": "codex-blind"
+  },
+  {
+    "query": "does the dashboard + alerting setup look good enough to hand over to ops? want an honest sign-off on the whole thing, not just style notes",
+    "should_trigger": true,
+    "source": "codex-blind"
+  },
+  {
+    "query": "We’ve finished the migration from the old billing stack to `pay-core`. Rate the overall result out of ten and say whether you’d ship it as is.",
+    "should_trigger": true,
+    "source": "codex-blind"
+  },
+  {
+    "query": "Take a hard look at the app we built for the hackathon and give me your overall verdict: is it production-ready, and what are the biggest gaps?",
+    "should_trigger": true,
+    "source": "codex-blind"
+  },
+  {
+    "query": "Review PR #284 and tell me if this diff is ready to merge. Focus on the changes in `cache.ts`.",
+    "should_trigger": false,
+    "source": "codex-blind"
+  },
+  {
+    "query": "Can you find the likely bugs in `src/auth/session.ts`? Keep the review scoped to that file.",
+    "should_trigger": false,
+    "source": "codex-blind"
+  },
+  {
+    "query": "rate this essay out of 10 and mark the homework answers that are wrong: [essay.md]",
+    "should_trigger": false,
+    "source": "codex-blind"
+  },
+  {
+    "query": "Is PR #91 good enough to merge, or should I ask for changes? Please check the tests and the diff.",
+    "should_trigger": false,
+    "source": "codex-blind"
+  },
+  {
+    "query": "I’m choosing between Zod and Valibot for this repo. Compare the two libraries for bundle size and TypeScript ergonomics.",
+    "should_trigger": false,
+    "source": "codex-blind"
+  },
+  {
+    "query": "can you review my repo before I push? mostly looking for bugs in src/db/ and anything that would break the migrations",
+    "should_trigger": false,
+    "source": "bob-boundary"
+  }
 ]

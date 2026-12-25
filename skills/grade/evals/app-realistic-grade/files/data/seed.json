@@ -1,0 +1,7 @@
+[
+  { "url": "https://nodejs.org/api/http.html", "title": "Node http docs", "tags": ["docs", "node"] },
+  { "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Status", "title": "HTTP status codes", "tags": ["docs", "http"] },
+  { "url": "https://example.com/onboarding", "title": "Team onboarding", "tags": ["team"] },
+  { "url": "https://example.com/rota", "title": "On-call rota", "tags": ["team", "ops"] },
+  { "url": "https://example.com/release", "title": "Release checklist", "tags": ["ops"] }
+]

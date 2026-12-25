@@ -1,0 +1,25 @@
+#!/usr/bin/env node
+// linkshelf CLI: talks to a running server (PORT, default 8080).
+const port = Number(process.env.PORT) || 8080;
+const base = `http://localhost:${port}`;
+const [cmd, ...args] = process.argv.slice(2);
+
+async function main() {
+  if (cmd === 'list') {
+    const links = await (await fetch(`${base}/api/links`)).json();
+    for (const l of links) console.log(`${l.id}  ${l.title}  ${l.url}  [${l.tags.join(', ')}]`);
+    return 0;
+  }
+  if (cmd === 'add' && args.length >= 2) {
+    const [url, title, ...tags] = args;
+    const res = await fetch(`${base}/api/links`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ url, title, tags }) });
+    const body = await res.json();
+    if (!res.ok) { console.error(body.errors.join('\n')); return 1; }
+    console.log(body.id);
+    return 0;
+  }
+  console.error('usage: linkshelf list | linkshelf add <url> <title> [tags...]');
+  return 2;
+}
+
+main().then((code) => process.exit(code), (err) => { console.error(`linkshelf: ${err.message}`); process.exit(1); });

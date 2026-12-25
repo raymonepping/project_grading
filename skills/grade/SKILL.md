@@ -1,15 +1,15 @@
 ---
 name: grade
-description: Grade anything the user built or set up, (a project, repo, app, CLI, lab, platform, cluster, homelab, workstation, dotfiles, dev setup, CI or release pipeline, README or agent skill), F to A+, honestly and on evidence. Load it first, before looking at the subject, whenever the user asks for a grade, a rating, "is this any good", an honest opinion of the whole thing, what an A+ would take, a re-grade after fixes, or a sign-off or approval; also for a grade of one quality of a whole setup (UX, security, reliability, reproducibility). Writes an opinion (audiences, a grade per lens, testable A+ criteria), lifts the grade when asked, and signs off with a graded approval that cites its evidence. Not for reviewing one diff or PR, editing prose, or marking essays against a rubric.
+description: Grade anything the user built or set up (a project, repo, app, CLI, lab, platform, cluster, homelab, workstation, dotfiles, dev setup, CI or release pipeline, README or agent skill), F to A+, honestly and on evidence. Load it first, before looking at the subject, whenever the user asks for a grade, a rating, "is this any good", an honest opinion of the whole thing, what an A+ would take, a re-grade after fixes, or a sign-off or approval; also for a grade of one quality of a whole setup (UX, security, reliability, reproducibility). Writes an opinion (audiences, a grade per lens, testable A+ criteria), lifts the grade when asked, and signs off with a graded approval that cites its evidence. Not for reviewing one diff or PR, editing prose, or marking essays against a rubric.
 ---
 
 # Grade
 
 Grade a thing the user built or set up, honestly and on evidence, and show the way to A+. Three steps and a loop:
 
-1. **The opinion** (`claude_opinion.md`): who it is for, a grade per lens, what works and what doesn't, and A+ criteria that someone else could check.
+1. **The opinion** (`<agent>_opinion.md`): who it is for, a grade per lens, what works and what doesn't, and A+ criteria that someone else could check.
 2. **The work**, only when the user asks for it: closing those criteria.
-3. **The approval** (`claude_approval.md`): the grade earned, each criterion's result with its evidence, and what the approval does not cover.
+3. **The approval** (`<agent>_approval.md`): the grade earned, each criterion's result with its evidence, and what the approval does not cover.
 
 Then iterate. Every round re-grades against the same criteria, and the grade moves only on fresh evidence. A+ is the ceiling.
 
@@ -25,7 +25,7 @@ When the request doesn't say, run quick, and offer the full run in one line at t
 
 ## Look, don't touch
 
-The subject may be the user's Mac, a running lab, a cluster or a pipeline. Until the user asks for the work, only look and test. Read files, run read-only commands and the subject's own checks (`make verify`, `make status`, its test suite, its doctor). Don't change, restart, prune, upgrade or delete anything to make a grade go up. When a check would change state (a drill, a failover, a restart), name it as a criterion instead of running it, unless the user has asked for the work. Follow the subject's own rules (its CLAUDE.md or README, its make targets or scripts, its naming and secrets policy) the whole time.
+The subject may be the user's Mac, a running lab, a cluster or a pipeline. Until the user asks for the work, only look and test. Read files, run read-only commands and the subject's own checks (`make verify`, `make status`, its test suite, its doctor). Don't change, restart, prune, upgrade or delete anything to make a grade go up. When a check would change state (a drill, a failover, a restart), name it as a criterion instead of running it, unless the user has asked for the work. Follow the subject's own rules (its CLAUDE.md, AGENTS.md or other agent instructions, its README, its make targets or scripts, its naming and secrets policy) the whole time.
 
 **A stopped subject stays stopped** in quick mode. Run the checks that work without it, grade the rest from the newest evidence on the current version (a run earlier in the conversation, a recent log) and say how old it is. If there is none, that lens's grade says "not run" in its "why" line and the run becomes a criterion. Starting it is part of the work.
 
@@ -33,9 +33,9 @@ The subject may be the user's Mac, a running lab, a cluster or a pipeline. Until
 
 **Name the subject and its kind.** Say in one line what you are grading and which kind it is. The kind picks the lenses (see below). If it spans two kinds, borrow only the lenses that matter from the second kind and say why (a workstation that hosts labs borrows reliability); grade both full sets only when both halves are real subjects of their own (an app with its own lab).
 
-**Name the audiences.** Take them in the user's words, from the subject's CLAUDE.md, memory or the conversation, and ask once if none of these says. There are usually one to three, for example "me, internal (a solutions engineer)" and "the customer, potentially external", or "me" and "a teammate who takes over". Grade each lens per audience where they differ. A report its maker reads at a glance can still confuse the customer it is handed to. The opinion names the audiences in its first paragraph, and an A+ criterion that serves only one of them says which.
+**Name the audiences.** Take them in the user's words, from the subject's agent instructions (CLAUDE.md, AGENTS.md or similar), memory or the conversation, and ask once if none of these says. There are usually one to three, for example "me, internal (a solutions engineer)" and "the customer, potentially external", or "me" and "a teammate who takes over". Grade each lens per audience where they differ. A report its maker reads at a glance can still confuse the customer it is handed to. The opinion names the audiences in its first paragraph, and an A+ criterion that serves only one of them says which.
 
-**Look at it like a newcomer, then like its maintainer.** Read the README or setup notes, the getting-started path, and the state, lessons or changelog files. Run the safe checks it ships with. A verdict from running it beats one from reading it, so say which you did. Read earlier opinions or reviews by other people or tools, and note where you agree or differ. When the docs and the reality disagree, trust the reality and say so.
+**Look at it like a newcomer, then like its maintainer.** Read the README or setup notes, the getting-started path, and the state, lessons or changelog files. Run the safe checks it ships with. A verdict from running it beats one from reading it, so say which you did. When a lens's best evidence can't be had here (no browser for an axe scan or screenshots, no port to run the server on, no second machine), use the next best for the same questions and say which you used: read the markup for labels on inputs, names on icon-only buttons, alt text and `lang`; read the handlers for the status codes the docs promise. Read earlier opinions or reviews by other people or tools, and note where you agree or differ. When the docs and the reality disagree, trust the reality and say so.
 
 ## Lenses
 
@@ -74,7 +74,7 @@ The grade moves only on evidence from the current round. Never raise it for effo
 ## 2. The opinion
 
 ```markdown
-# Claude's opinion on <subject>
+# <Agent>'s opinion on <subject>
 
 <What it is, in one line.> Graded for <audience 1> and <audience 2>. First written <date> against <commit, version or the state checked>. Each revision updates the status, the grades and the "Where it stands" line; the opinion text from "The short version" on stays as written, so you can check me against it.
 
@@ -121,8 +121,10 @@ Out of reach: <what only the user, a customer or time can provide>. The A+ cover
 
 - **A subject with a repo:** its private notes folder. That is `article/` or `notes/` if git-ignored or excluded (check with `git check-ignore -q <path>`), else `docs/review/`, else ask once. Never commit these files unless the user asks.
 - **A subject without a repo** (a workstation, a home network): a folder the user names, else `~/Documents/grades/<subject>/`.
-- One lens asked for: `claude_opinion_<lens>.md` and `claude_approval_<lens>.md`. Otherwise one pair of files.
-- If either file exists, revise it in place (see "Iterating"), whatever the case of its name (`Claude_approval.md` is the same file). Don't write a fresh one beside it, because the history is the point.
+- **Name the files after yourself.** `<agent>` is your own name in lowercase (`claude_opinion.md`, `codex_opinion.md`), so several graders can sit side by side on one subject. One lens asked for: `<agent>_opinion_<lens>.md` and `<agent>_approval_<lens>.md`. Otherwise one pair of files.
+- If your files exist, revise them in place (see "Iterating"), whatever the case of the name (`Claude_approval.md` is the same file). Don't write a fresh one beside them, because the history is the point.
+- **A re-grade continues the record it was asked to re-grade,** in place, even when another grader started it. Say in the Revisions entry who re-graded.
+- Other graders' files are evidence to read, never to edit. For a new grade beside them, write your own pair.
 
 ## 3. The work (full mode)
 
@@ -139,9 +141,9 @@ Update the opinion's status table as each criterion closes.
 ## 4. The approval
 
 ```markdown
-# Claude's approval of <subject>
+# <Agent>'s approval of <subject>
 
-Written <date>, against <commit, version or state>. It follows `claude_opinion.md`. Graded for <audiences>. <If you made the changes yourself: "I made these changes myself, so this is a self-review: read the evidence column, not the verdict.">
+Written <date>, against <commit, version or state>. It follows `<agent>_opinion.md`. Graded for <audiences>. <If you made the changes yourself: "I made these changes myself, so this is a self-review: read the evidence column, not the verdict.">
 
 ## Grade
 **<overall grade>** (was <previous> on <date>). <one paragraph: why this grade and not the next one up>
