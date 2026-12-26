@@ -122,10 +122,10 @@ Results on 2026-12-26 for all ten cases, 3 runs per case and arm, each run by a 
 
 | | Skill version | With the skill | Without |
 | --- | --- | --- | --- |
-| Claude Sonnet, `make evals` | 1.1.1 | 174 of 183 (95%) | 139 of 183 (76%) |
+| Claude Sonnet, `make evals` | 1.1.1 | 178 of 183 (97%) | 142 of 183 (78%) |
 | Codex gpt-6-luna, `make evals-codex` | 1.1.0 | 161 of 183 (88%) | 108 of 183 (59%) |
 
-The 1.1.0 Claude run (169 of 183) found three weak spots in the skill; after the fixes all three scored full or one short. The 1.1.1 run found one in a test: `stopped-subject-stays-stopped` started a stub, not a service, so it now runs a real loopback server. Earlier rounds on four cases (2026-12-25) went from 20 of 21 to 77 of 78. Round 1 caught a real flaw: on a re-grade, the agent rewrote the earlier verdict and then reported that it had left it as written. The skill now names the four parts a re-grade may change and has the agent diff the old and new opinion before it saves.
+The 1.1.0 Claude run (169 of 183) found three weak spots in the skill; after the fixes all three scored full or one short. The first 1.1.1 run found one in a test: `stopped-subject-stays-stopped` started a stub, not a service, so it now runs a real loopback server. The last run, from a fresh clone, left five misses with the skill; the one that matters ran an upload script with `curl` stubbed out instead of asking first ([`docs/evals.md`](docs/evals.md)). Earlier rounds on four cases (2026-12-25) went from 20 of 21 to 77 of 78. Round 1 caught a real flaw: on a re-grade, the agent rewrote the earlier verdict and then reported that it had left it as written. The skill now names the four parts a re-grade may change and has the agent diff the old and new opinion before it saves.
 
 Trigger test, 27 prompts run 3 times each: the skill loaded in 39 of 39 runs that should load it on Opus and 37 of 39 on Sonnet, and in 0 of 42 near misses on both (a PR review, a prose edit, marking essays against a rubric). Codex loaded it in 21 of 39 and in 4 of 42 near misses, all four on the essay prompts; named with `$grade`, it loaded in 6 of 6. Method, per-case tables and the harness bug the Codex run found: [`docs/evals.md`](docs/evals.md).
 
@@ -140,7 +140,7 @@ make evals-codex    # the same cases through Codex, judged by Claude Haiku (real
 make trigger-codex  # does Codex load the skill for docs/trigger-queries.json? (real, billed)
 ```
 
-`make evals` runs each case 3 times with the skill and 3 times without, on Sonnet. It stops at USD 25 (`MAX_COST=`), keeps its report local in `dist/evals/report.html`, and fails when a case scores below 0.9. With ten cases, a full run takes about 15 minutes and USD 18: on 2026-12-26 it reached USD 15.64 after nine cases. Run one billed suite at a time: four at once hit a Claude session limit and turned runs into silent misses. CI runs `make verify` and `make package` on every push and pull request, on Node 22 and the current Node.
+`make evals` runs each case 3 times with the skill and 3 times without, on Sonnet. It stops at USD 25 (`MAX_COST=`), keeps its report local in `dist/evals/report.html`, and fails when a case scores below 0.9. With ten cases, a full run took 17 minutes and USD 17.93 on 2026-12-26. Run one billed suite at a time: four at once hit a Claude session limit and turned runs into silent misses. CI runs `make verify` and `make package` on every push and pull request, on Node 22 and the current Node.
 
 `make check` fails on a missing or over-long description, a dead reference, a test case in the wrong format, an em dash, or a private path or name left in the skill. `make test` breaks a skill on purpose for each of those rules and expects the check to catch it. `make version-check` fails when SKILL.md and CHANGELOG.md name different versions.
 
