@@ -9,7 +9,7 @@ DEST        ?= $(CLAUDE_DEST)
 # make evals: the model the published results used, a hard cost cap, the pass line
 # (each case's score averaged over its runs; one stray miss in 3 runs still passes), parallel runs
 EVAL_MODEL ?= sonnet
-MAX_COST   ?= 15
+MAX_COST   ?= 25
 JOBS       ?= 4
 THRESHOLD  ?= 0.9
 EVAL_OUT   := $(CURDIR)/dist/evals
@@ -61,7 +61,7 @@ installed: ## Show each install location: same as the source, different, or abse
 	  elif diff -rq --exclude=evals --exclude=.DS_Store $(SKILL) "$$d" >/dev/null; then echo "same       $$d"; \
 	  else echo "DIFFERENT  $$d (make install FORCE=1, or install-codex / install-bob)"; fi; done
 
-evals: ## Run the test cases with and without the skill (real, billed; MAX_COST=15 USD cap, report in dist/evals/)
+evals: ## Run the test cases with and without the skill (real, billed; MAX_COST=25 USD cap, report in dist/evals/)
 	@mkdir -p $(EVAL_OUT)
 	cd $(SKILL) && claude plugin eval . --model $(EVAL_MODEL) --allow-tools Write,Edit,Bash --scaffold \
 	  --no-publish --max-cost-usd $(MAX_COST) --threshold $(THRESHOLD) -j $(JOBS) --output-dir $(EVAL_OUT) \

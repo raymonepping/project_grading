@@ -49,7 +49,7 @@ These are real, billed model runs.
 
 | Target | What it runs | Results |
 | --- | --- | --- |
-| `make evals` | every case, 3 runs with and 3 without the skill, on Sonnet, capped at USD 15 (`MAX_COST=`) | `dist/evals/report.html` |
+| `make evals` | every case, 3 runs with and 3 without the skill, on Sonnet, capped at USD 25 (`MAX_COST=`) | `dist/evals/report.html` |
 | `make evals-codex` | the same cases through `codex exec`, judged by Claude Haiku | `dist/evals-codex/cases.md` |
 | `make trigger-codex` | the 27 prompts in `docs/trigger-queries.json`: does Codex load the skill? | `dist/evals-codex/trigger.md` |
 
