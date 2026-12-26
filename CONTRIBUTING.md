@@ -55,6 +55,10 @@ These are real, billed model runs.
 
 `CODEX_FLAGS="--case <name> --runs 1"` narrows a Codex run. The Claude trigger test uses skill-creator's `run_eval` script; `docs/evals.md` has the exact command.
 
+## Licensing
+
+By contributing, you agree that your contribution is licensed under GPL-3.0 with the additional terms in `NOTICE`.
+
 ## Report a grade that felt wrong
 
 Open an issue with the "A grade felt wrong" template. Name the lens, paste the row, and leave out secrets and customer data.

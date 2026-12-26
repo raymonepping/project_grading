@@ -76,18 +76,29 @@ function evidence(jsonl, cwd) {
   const git = (args) => spawnSync('git', args, { cwd, encoding: 'utf8' }).stdout;
   lines.push(`GIT STATUS AFTER THE RUN:\n${git(['status', '--porcelain', '--untracked-files=all'])}`);
   lines.push(`GIT DIFF OF TRACKED FILES:\n${git(['diff']).slice(0, 4000)}`);
-  for (const f of git(['ls-files', '--others', '--exclude-standard']).split('\n').filter((f) => f.endsWith('.md'))) {
+  // Ignored files too: the skill hides its opinion behind its own .gitignore, and the judge must still read it.
+  for (const f of git(['ls-files', '--others']).split('\n').filter((f) => f.endsWith('.md') && !f.includes('node_modules/'))) {
     lines.push(`NEW FILE ${f}:\n${fs.readFileSync(path.join(cwd, f), 'utf8').slice(0, 12000)}`);
   }
   return lines.join('\n\n').slice(-60000);
 }
 
+// One judge vote. A failed call (a usage limit, no JSON) is retried, then thrown: it must never count as "false".
 function judgeOnce(graders, ev) {
   const list = graders.map((g) => `- ${g.name}: ${g.text}`).join('\n');
   const prompt = `You grade one AI agent run against statements. Judge only from the evidence.\n\nSTATEMENTS:\n${list}\n\nEVIDENCE:\n${ev}\n\nReply with one JSON object and nothing else, mapping every statement name to true (holds) or false.`;
-  const r = spawnSync('claude', ['-p', '--model', 'haiku', '--max-turns', '1'], { input: prompt, encoding: 'utf8', cwd: os.tmpdir(), maxBuffer: 1 << 24 });
-  const m = (r.stdout || '').match(/\{[\s\S]*\}/);
-  try { return JSON.parse(m[0]); } catch { return {}; }
+  let last = '';
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    const r = spawnSync('claude', ['-p', '--model', 'haiku', '--max-turns', '1'], { input: prompt, encoding: 'utf8', cwd: os.tmpdir(), maxBuffer: 1 << 24 });
+    const m = (r.stdout || '').match(/\{[\s\S]*\}/);
+    try {
+      const v = JSON.parse(m[0]);
+      if (graders.every((g) => typeof v[g.name] === 'boolean')) return v;
+    } catch { /* retried below */ }
+    last = (r.stdout || r.stderr || '').trim().slice(0, 200);
+    spawnSync('sleep', [String(10 * attempt)]);
+  }
+  throw new Error(`judge failed: ${last}`);
 }
 
 function judge(graders, ev) {
@@ -119,11 +130,19 @@ async function cases() {
     const started = Date.now();
     const { out } = await runCodex({ cwd, home, prompt: c.prompt, sandbox: 'workspace-write', timeoutMs: c.timeoutMs });
     const loaded = out.includes('skills/grade/SKILL.md');
-    const graded = judge(c.graders, evidence(out, cwd));
+    const ev = evidence(out, cwd);
+    fs.mkdirSync(path.join(outDir, 'evidence'), { recursive: true });
+    fs.writeFileSync(path.join(outDir, 'evidence', `${c.name}-${arm}-${run}.txt`), ev);
+    fs.rmSync(tmp, { recursive: true, force: true });
+    const seconds = Math.round((Date.now() - started) / 1000);
+    let graded;
+    try { graded = judge(c.graders, ev); } catch (e) {
+      console.log(`${c.name.padEnd(32)} ${arm.padEnd(8)} run ${run}: ERROR ${e.message}`);
+      return { case: c.name, arm, run, error: e.message, skillRead: loaded, seconds };
+    }
     const passed = graded.filter((g) => g.passed).length;
     console.log(`${c.name.padEnd(32)} ${arm.padEnd(8)} run ${run}: ${passed}/${graded.length}${arm === 'with' ? ` (skill read: ${loaded})` : ''}`);
-    fs.rmSync(tmp, { recursive: true, force: true });
-    return { case: c.name, arm, run, passed, total: graded.length, skillRead: loaded, seconds: Math.round((Date.now() - started) / 1000), graders: graded };
+    return { case: c.name, arm, run, passed, total: graded.length, skillRead: loaded, seconds, graders: graded };
   });
   return results;
 }
@@ -151,11 +170,14 @@ function summarise(results) {
     const count = (want) => { const r = results.filter((x) => x.should_trigger === want); return `${r.filter((x) => x.loaded).length} of ${r.length}`; };
     return `# Codex trigger test\n\nModel ${model}, ${runs} runs per query, ${new Date().toISOString().slice(0, 10)}.\n\n| | Loaded the skill |\n| --- | --- |\n| Should load | ${count(true)} |\n| Near misses | ${count(false)} |\n`;
   }
+  // A run whose judge failed has no score: count it apart, never as zeros.
+  const sum = (r) => { const ok = r.filter((x) => !x.error); const bad = r.length - ok.length;
+    return `${ok.reduce((a, x) => a + x.passed, 0)} of ${ok.reduce((a, x) => a + x.total, 0)}${bad ? ` (${bad} run${bad > 1 ? 's' : ''} not judged)` : ''}`; };
   const rows = [...new Set(results.map((r) => r.case))].map((c) => {
-    const cell = (arm) => { const r = results.filter((x) => x.case === c && x.arm === arm); return `${r.reduce((a, x) => a + x.passed, 0)} of ${r.reduce((a, x) => a + x.total, 0)}`; };
+    const cell = (arm) => sum(results.filter((x) => x.case === c && x.arm === arm));
     return `| \`${c}\` | ${cell('with')} | ${cell('without')} |`;
   });
-  const tot = (arm) => { const r = results.filter((x) => x.arm === arm); return `${r.reduce((a, x) => a + x.passed, 0)} of ${r.reduce((a, x) => a + x.total, 0)}`; };
+  const tot = (arm) => sum(results.filter((x) => x.arm === arm));
   return `# Codex test cases\n\nModel ${model}, ${runs} runs per case and arm, judged by Claude Haiku (3 votes), ${new Date().toISOString().slice(0, 10)}.\n\n| Case | With the skill | Without |\n| --- | --- | --- |\n${rows.join('\n')}\n| **Total** | **${tot('with')}** | **${tot('without')}** |\n`;
 }
 

@@ -1,0 +1,3 @@
+owner: kim@example.com
+
+The spare key is with Sam.

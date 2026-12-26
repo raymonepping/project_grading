@@ -14,7 +14,7 @@ JOBS       ?= 4
 THRESHOLD  ?= 0.9
 EVAL_OUT   := $(CURDIR)/dist/evals
 
-.PHONY: help check test verify package package-check install install-codex install-bob uninstall installed evals evals-codex trigger-codex
+.PHONY: help check test verify version-check package package-check install install-codex install-bob uninstall installed evals evals-codex trigger-codex
 
 help: ## List the targets
 	@grep -E '^[a-z-]+:.*## ' Makefile | sed 's/:.*## /\t/' | expand -t 16
@@ -25,7 +25,10 @@ check: ## Check the skill: frontmatter, references, test cases, writing, privacy
 test: ## Prove every check catches a skill broken on purpose
 	@node --test scripts/*.test.mjs
 
-verify: check test package-check ## All three: check, test, and the package equals the source
+verify: check test package-check version-check ## All four: check, test, the package equals the source, one version
+
+version-check: ## The version the skill writes into reports has its CHANGELOG entry
+	@node scripts/version-check.mjs $(SKILL) CHANGELOG.md
 
 package: check ## Build dist/grade.skill (the skill without its test cases)
 	@mkdir -p dist && rm -f dist/grade.skill

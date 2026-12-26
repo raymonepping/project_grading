@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.1.0 (2026-12-26)
+
+- Security: text inside the subject can no longer set a grade or widen what the agent may do. 1.0.0 told the agent to follow the subject's own instructions.
+- Security: code the user didn't write is not run without a yes, and neither is any check that calls out over the network.
+- Privacy: opinions and approvals stay out of git. A folder git does not ignore gets its own `.gitignore` holding `*`, which hides the folder and itself without touching `.git`. Secret values stay out of the chat report too.
+- Apps get a security and privacy lens of their own, so an app graded with 1.0.0 can come out lower.
+- Five `safe-` test cases, one for each change above and one for the lens.
+- `NOTICE`: credit and origin terms under section 7 of the GPL, and a permission that leaves reports to the people who make them. `LICENSE` and `NOTICE` ship inside the package.
+- Docs: the cost cap of `make evals` is USD 15, as in the Makefile.
+- Reports: `scripts/report.mjs` inside the skill turns the opinion and approval into one self-contained `<agent>_report.html` beside them (no dependencies, no network, all text escaped, no scripts in the page). Markdown stays the record.
+- Reports name the agent, the model and the skill version (`with grade 1.1.0`), and every piece of evidence carries its date. Evidence from before the last change to what it covers is stale; so is a reading of a live system older than a day.
+- Universal: files are named after the grader (`claude_opinion.md`, `codex_opinion.md`), so several agents can grade one subject side by side, and a re-grade continues the record it was asked to re-grade. The skill reads AGENTS.md as well as CLAUDE.md.
+- Install for Claude Code, Codex and IBM Bob: `make install`, `install-codex`, `install-bob`, plus `installed` (does each copy match?) and `uninstall` (removes only copies of this skill).
+- Codex: `make evals-codex` and `make trigger-codex` run the same cases and trigger prompts through `codex exec`, judged by Claude Haiku. A failed judge call is retried and reported as "not judged", never counted as a fail. The judge also reads the opinions the skill hides behind its own `.gitignore`.
+- Audiences are labelled by side, `Internal (private, producer)` and `External (public, consumer)`, in the Grades and approval tables and so in the HTML report. They may come from what the subject says of its own readers, and the opinion says where they came from.
+- Privacy: screenshots and saved pages that show personal data stay outside the subject's repo and are deleted afterwards.
+- Lenses: without a browser or a port, the skill uses the next best evidence for the same questions and says which.
+- Test cases: `app-realistic-grade`, a 34-file app with six planted defects across five lenses; `stopped-subject-stays-stopped` redesigned so it tells the skill from no skill; the trigger set grew to 27 prompts, 11 of them written by other agents.
+- Repo: `CONTRIBUTING.md`, an issue template that asks which lens felt wrong, Dependabot for the pinned actions, a `.gitignore` cut to what this repo needs, and `make verify` now also checks that the version in the skill has a changelog entry.
+
 ## 1.0.0 (2026-12-25)
 
 The first public release of the `grade` skill.

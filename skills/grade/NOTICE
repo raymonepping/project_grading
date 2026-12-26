@@ -1,0 +1,30 @@
+grade: an agent skill that grades what you built, F to A+, on evidence
+Copyright (C) 2026 Raymon Epping
+https://github.com/raymonepping/project_grading
+
+This program is free software: you can redistribute it and/or modify it
+under the terms of version 3 of the GNU General Public License as published
+by the Free Software Foundation. It is distributed WITHOUT ANY WARRANTY;
+without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+PARTICULAR PURPOSE. See the LICENSE file, or
+https://www.gnu.org/licenses/gpl-3.0.html, for the full text.
+
+ADDITIONAL TERMS UNDER SECTION 7 OF THE GPL
+
+These terms apply to all material in this project written by Raymon Epping.
+
+1. Keep the attribution (section 7(b)). If you convey this work or a work
+   based on it, preserve this NOTICE file, including the author's name and
+   the project address above.
+
+2. Do not misrepresent the origin (section 7(c)). Do not present this work
+   as your own original work. Mark modified versions in a reasonable way as
+   different from the original version.
+
+ADDITIONAL PERMISSION UNDER SECTION 7 OF THE GPL
+
+3. Your reports are yours. You may use, share, publish and license the
+   opinions, approvals and other reports you produce with this skill on any
+   terms you choose. This includes any template text, markup or styling from
+   this project that the skill places in those reports. Terms 1 and 2 do not
+   apply to such reports.

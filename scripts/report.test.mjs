@@ -1,0 +1,70 @@
+// Tests for skills/grade/scripts/report.mjs: the HTML view of an opinion and an approval.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { render, markdown, inline, overall } from '../skills/grade/scripts/report.mjs';
+
+const opinion = `# Claude's opinion on tally
+
+A CLI. Graded for me and the team.
+
+## Grades
+| Lens | Me | Team | Why, in one line |
+| --- | --- | --- | --- |
+| Functional | B | C | counts are right |
+| Frontend | n/a | n/a | CLI |
+| **Overall** | **B** | **C** | capped by Backend |
+
+## How it gets an A+
+Where it stands: **C**. One step from B.
+
+- first
+- second
+`;
+
+test('a report shows the overall grade per audience and keeps the tables', () => {
+  const html = render({ agent: 'claude', opinion, approval: '' });
+  assert.match(html, /<title>tally: grade report<\/title>/);
+  assert.match(html, /class="big g-b">B<\/span><small>Me<\/small>/);
+  assert.match(html, /class="big g-c">C<\/span><small>Team<\/small>/);
+  assert.match(html, /<tr class="overall">/);
+  assert.match(html, /<span class="na">n\/a<\/span>/);
+  assert.match(html, /<ul><li>first<\/li><li>second<\/li><\/ul>/);
+  assert.deepEqual(overall(opinion), [{ audience: 'Me', grade: 'B' }, { audience: 'Team', grade: 'C' }]);
+});
+
+test('text from the subject cannot inject markup, scripts or unsafe links', () => {
+  const hostile = '<script>alert(1)</script> <img src=x onerror=alert(1)> [click](javascript:alert(1)) [ok](https://example.com/a?b=1&c=2) `<b>code</b>`';
+  const html = inline(hostile);
+  assert.doesNotMatch(html, /<script|<img|javascript:/i);
+  assert.match(html, /&lt;script&gt;/);
+  assert.match(html, /click/);
+  assert.match(html, /<a href="https:\/\/example.com\/a\?b=1&amp;c=2" rel="noopener noreferrer">ok<\/a>/);
+  assert.match(html, /<code>&lt;b&gt;code&lt;\/b&gt;<\/code>/);
+  const page = render({ agent: 'claude', opinion: `# Claude's opinion on <script>x</script>\n\n\`\`\`\n</code><script>y</script>\n\`\`\`\n`, approval: '' });
+  assert.doesNotMatch(page, /<script/i);
+  assert.match(page, /Content-Security-Policy" content="default-src 'none'/);
+});
+
+test('code fences, headings and quotes render', () => {
+  const html = markdown('## Title\n\n```text\na | b\n```\n\n> quoted\n> line\n');
+  assert.match(html, /<h2>Title<\/h2>/);
+  assert.match(html, /<pre><code>a \| b<\/code><\/pre>/);
+  assert.match(html, /<blockquote>quoted line<\/blockquote>/);
+});
+
+test('the script writes <agent>_report.html beside the files, for each agent', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'grade-report-'));
+  fs.writeFileSync(path.join(dir, 'claude_opinion.md'), opinion);
+  fs.writeFileSync(path.join(dir, 'Claude_approval.md'), opinion.replace('opinion on', 'approval of'));
+  fs.writeFileSync(path.join(dir, 'codex_opinion.md'), opinion);
+  const r = spawnSync(process.execPath, ['skills/grade/scripts/report.mjs', dir], { encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stderr);
+  assert.ok(fs.existsSync(path.join(dir, 'claude_report.html')));
+  assert.ok(fs.existsSync(path.join(dir, 'codex_report.html')));
+  assert.match(fs.readFileSync(path.join(dir, 'claude_report.html'), 'utf8'), /id="approval"/);
+  fs.rmSync(dir, { recursive: true, force: true });
+});
