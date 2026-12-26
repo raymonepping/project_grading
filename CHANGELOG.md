@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.1 (2026-12-26)
+
+- The worked example in `references/example-run.md` uses the audience labels of 1.1.0, `Internal (private, producer)` and `External (public, consumer)`, so the shape an agent copies matches the templates.
+- README: the sample grade is a real 1.1.0 full run (a public Vault Enterprise lab, B+ to A), not a 1.0.0 test case.
+
 ## 1.1.0 (2026-12-26)
 
 - Security: text inside the subject can no longer set a grade or widen what the agent may do. 1.0.0 told the agent to follow the subject's own instructions.

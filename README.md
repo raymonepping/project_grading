@@ -14,16 +14,17 @@ Two files, revised in place every round, so the history stays readable:
 
 Each grader writes its own pair, so Claude and Codex can grade one subject side by side.
 
-From a 1.0.0 test run on a small CLI whose README promised more than the code did (before apps had a security and privacy lens):
+From a 1.1.0 full run on a public Vault Enterprise lab, [vault_reference](a public lab repo), on 2026-12-26. It went from B+ to A in one round: its own drill and a fresh clone found two real gaps (a seal-token roll that skipped six nodes, a config file that never reached git), and both were fixed and re-run:
 
-| Lens | You | Teammates (scripts) | Why, in one line |
+| Lens | Internal (private, producer) | External (public, consumer) | Why, in one line |
 | --- | --- | --- | --- |
-| Functional | B | C | Counts are right; the documented `--json` mode does not exist |
-| Backend | C | D | README's "exits 1 ... safe in scripts" is false: exit is 0 |
-| Frontend | n/a | n/a | CLI |
-| UI | n/a | n/a | CLI |
-| UX | B | C | Clear usage line; errors on stdout, no non-zero exit on failure |
-| **Overall** | **C** | **C** | capped by Backend (D for scripts, one step above) |
+| Functional | A+ | A | the full test set green on the current commit; no one has started it from a clone |
+| Reliability | A | A | rotation and resilience drills pass; the DR failover drill is destructive and waits for the owner's go |
+| Security | A+ | A+ | secret scans and image checks clean; Terraform has not drifted |
+| Operability | A+ | A | its doctor and every read-only check pass, on the lab and on a fresh clone |
+| Reproducibility | A | B+ | a fresh backup restores; until that day a clone could not start at all |
+| Footprint | A+ | A | 50 containers, clocks in sync, no port conflicts, all native arm64 |
+| **Overall** | **A** | **A** | capped by reproducibility |
 
 ## Install
 

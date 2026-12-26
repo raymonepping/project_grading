@@ -2,7 +2,7 @@
 
 A full run on an app with two audiences, with the names taken out. The shape is what to copy.
 
-**Subject and audiences.** A read-only command-line tool, with an API and a small web UI, that reports a secrets server's health and its licensed client count. Audiences, in the user's words: "me, internal" (the engineer who runs it during customer visits) and "the customer, potentially external" (who receives its reports and may run it themselves).
+**Subject and audiences.** A read-only command-line tool, with an API and a small web UI, that reports a secrets server's health and its licensed client count. Audiences, in the user's words: "me, internal" (the engineer who runs it during customer visits) and "the customer, potentially external" (who receives its reports and may run it themselves): Internal and External in the tables.
 
 **First opinion.** A functional verdict, not a code review. Four problems, worst first: two headline client numbers that contradicted each other, an expired login turning the health check red, a self-check ("doctor") that checked less than its name suggested, and no decided story for what a customer sends back. The user decided the story (an export file); the four were fixed and approved.
 
@@ -21,7 +21,7 @@ A full run on an app with two audiences, with the names taken out. The shape is 
 
 **Grades.** Per lens and audience, the overall capped by the one open limit:
 
-| Lens | Internal | Customer |
+| Lens | Internal (private, producer) | External (public, consumer) |
 | --- | --- | --- |
 | Functional | A | A |
 | Backend | A | n/a |
