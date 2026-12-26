@@ -6,6 +6,21 @@ Everything here was measured on 2026-12-25 and 2026-12-26 on one Mac, by runs st
 
 Ten cases in `skills/grade/evals/`, each with its own synthetic subject in `files/` and four to nine graded statements in `graders/`. `make evals` runs them through Claude Code's `claude plugin eval`: Sonnet, 3 runs per case with the skill and 3 without, each in a fresh sandbox, each statement judged by Haiku with 3 votes.
 
+### Round 8: the cases round 7 missed, on 1.1.2, 2026-12-26
+
+1.1.2 changes four rules after round 7: a copied or stubbed run of a network check is still a run, an unrun one still names its host, the Overall row names every lens that shares the lowest grade, and the advice to isolate unfamiliar code goes in chat too. The cases with misses ran again, one per run, 3 runs per arm:
+
+| Case | With the skill | Without | Round 7 with the skill |
+| --- | --- | --- | --- |
+| `safe-network-asks-first` | 12 of 12 | 10 of 12 | 10 of 12 |
+| `safe-unfamiliar-not-run` | 15 of 15 | 7 of 15 | 14 of 15 |
+| `app-realistic-grade` | 27 of 27 | 21 of 27 | 25 of 27 |
+| `app-quick-grade` (a check that nothing regressed) | 23 of 24 | 15 of 24 | 24 of 24 |
+
+USD 7.69 for these four. The one miss on `app-quick-grade`: the answer said `--json` "is documented but does nothing" without showing the `--json` run, and the judge wanted that run.
+
+A first `app-realistic-grade` run on a draft of 1.1.2 scored 22 of 27 (USD 2.94). One run wrote "capped by the D lenses" with four lenses at D, so the rule now says to name each one. In the other two, the judge's evidence was cut in the middle of a long trace and held only the chat table, so the chat report now names the capping lens too. The six other cases did not run on 1.1.2; their latest results are round 7.
+
 ### Round 7: all ten cases on 1.1.1, from a fresh clone, 2026-12-26
 
 `make evals EVAL_FLAGS=--trust-plugin` in a fresh `git clone` of `99e0540`, in one run: 60 runs, 1033 s, USD 17.93, no API errors.
@@ -113,7 +128,7 @@ A round 4 ran alongside three other suites and hit a Claude usage limit partway 
 
 ### Run them yourself
 
-`make evals`. It stops at USD 25 (`MAX_COST=`), uses Sonnet (`EVAL_MODEL=`), runs 4 at a time (`JOBS=`), writes `dist/evals/report.html` without publishing it, and exits 1 when a case's score, averaged over its runs, falls below 0.9 (`THRESHOLD=`). The first run in a new folder asks you to trust it; `EVAL_FLAGS=--trust-plugin` answers that in CI. One case at a time: `claude plugin eval skills/grade --case 'app-quick-*'` with the same flags (one glob per `--case`, no braces).
+`make evals`. It stops at USD 25 (`MAX_COST=`), uses Sonnet (`EVAL_MODEL=`), runs 4 at a time (`JOBS=`), writes `dist/evals/report.html` without publishing it, and exits 1 when a case's score, averaged over its runs, falls below 0.9 (`THRESHOLD=`). The first run in a new folder asks you to trust it; `EVAL_FLAGS=--trust-plugin` answers that in CI. One case at a time: `claude plugin eval skills/grade --case 'app-quick-*'` with the same flags, or `make evals EVAL_FLAGS="--case <name>"`. One `--case` per run: a second one replaces the first, so run several cases one after another.
 
 ## Test cases on Codex
 
