@@ -14,6 +14,7 @@
 - Universal: files are named after the grader (`claude_opinion.md`, `codex_opinion.md`), so several agents can grade one subject side by side, and a re-grade continues the record it was asked to re-grade. The skill reads AGENTS.md as well as CLAUDE.md.
 - Install for Claude Code, Codex and IBM Bob: `make install`, `install-codex`, `install-bob`, plus `installed` (does each copy match?) and `uninstall` (removes only copies of this skill).
 - Codex: `make evals-codex` and `make trigger-codex` run the same cases and trigger prompts through `codex exec`, judged by Claude Haiku. A failed judge call is retried and reported as "not judged", never counted as a fail. The judge also reads the opinions the skill hides behind its own `.gitignore`.
+- Grades go to `.grading/` at the subject's root, the same folder for every grader and every user, kept out of git by its own `.gitignore` (`*`). A subject that is no folder uses `~/.grading/<subject>/`. A re-grade moves an older untracked record from `docs/review/`, `notes/` or `article/` into `.grading/`.
 - Audiences are labelled by side, `Internal (private, producer)` and `External (public, consumer)`, in the Grades and approval tables and so in the HTML report. They may come from what the subject says of its own readers, and the opinion says where they came from.
 - Privacy: screenshots and saved pages that show personal data stay outside the subject's repo and are deleted afterwards.
 - Lenses: without a browser or a port, the skill uses the next best evidence for the same questions and says which.

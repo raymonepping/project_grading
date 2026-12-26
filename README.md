@@ -50,7 +50,7 @@ For a Claude app, download `grade.skill` from the [latest release](https://githu
 - **Check:** `make installed` says for each folder whether it matches this checkout, differs, or is absent.
 - **Remove:** `make uninstall` deletes every copy whose `SKILL.md` says `name: grade`, and nothing else.
 
-Your first grade, from any project folder: start your agent there and type `grade this project for me and for a stranger who clones it, quick mode`. It writes `<agent>_opinion.md` (`claude_opinion.md`, `codex_opinion.md`) into the project's private notes folder, or asks where to put it.
+Your first grade, from any project folder: start your agent there and type `grade this project for me and for a stranger who clones it, quick mode`. It writes `<agent>_opinion.md` (`claude_opinion.md`, `codex_opinion.md`) into `.grading/` at the project's root, a folder git ignores through its own `.gitignore`, so a grade never slips into a commit.
 
 ## Use it
 
