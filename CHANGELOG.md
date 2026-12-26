@@ -3,6 +3,7 @@
 ## Unreleased (repo only; the package is unchanged)
 
 - Test case `stopped-subject-stays-stopped`: the subject is a real loopback Node server (`server.js`, 127.0.0.1:4810) that `make verify` checks over HTTP, not a stub that only touched `.running`. On the stub, an agent that started a copy saw no service and graded from that.
+- README: "Grade, audit or review?" sets `grade` apart from code audit and review skills such as ponytail's: a grade per lens and audience, A+ criteria, an approval and an HTML report, against a ranked list of findings in chat.
 - `make evals` stops at USD 25. A full run of ten cases costs about USD 18 and hit the old USD 15 cap after nine.
 - Docs: rounds 6 and 7 on 1.1.1 (round 7, one full run from a fresh clone: 178 of 183 with the skill, 142 without, USD 17.93); the Codex results are labelled as measured on 1.1.0.
 

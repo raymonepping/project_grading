@@ -26,6 +26,19 @@ From a 1.1.0 full run on a public Vault Enterprise lab, [vault_reference](a publ
 | Footprint | A+ | A | 50 containers, clocks in sync, no port conflicts, all native arm64 |
 | **Overall** | **A** | **A** | capped by reproducibility |
 
+## Grade, audit or review?
+
+A code audit or review skill, such as ponytail's `/ponytail-audit` (a whole repo) and `/ponytail-review` (one change), tells you what is wrong with the code. `grade` tells you how good the whole thing is for the people who use it, and what an A+ takes.
+
+| | `grade` | A code audit or review |
+| --- | --- | --- |
+| Looks at | anything built or set up: a repo, a lab, a workstation, a pipeline, a README, a skill | code: a whole repo, or one change |
+| Gives you | a grade, F to A+, per lens and per audience, the overall and what capped it, and A+ criteria someone else can check | a ranked list of findings: bugs, security holes, what breaks under load, untested risk, what to delete |
+| Keeps | `.grading/`: the opinion, the approval and an HTML report, revised in place every round | the reply in chat |
+| Then | lifts the grade when asked, re-grades on fresh evidence only, and signs off with an approval that cites what it ran | one shot; it changes nothing |
+
+Use both. An audit's findings are evidence a grade reads: the skill reads earlier reviews by other tools and says where it agrees or differs. The A+ criteria tell you what to fix next. Ask for an audit or a review and `grade` stays out of the way: on Claude it loaded in 0 of 42 near-miss runs, among them "audit this codebase for security holes and dead code, ranked" and "review the diff in my current branch for bugs before I open the PR".
+
 ## Install
 
 The skill is plain Markdown in the Agent Skills folder layout (a folder with a `SKILL.md`), so any agent that reads skill folders can use it. You need Node 22 or newer and `make` for the targets, and `zip` for the package.
