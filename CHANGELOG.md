@@ -1,6 +1,12 @@
 # Changelog
 
-## Unreleased (repo only; the package is unchanged)
+## 1.1.10 (2026-12-27)
+
+Found by the first repeat test (three cases, five runs per arm, on 1.1.9).
+
+- `skill-quick-grade` scored 31 of 35 with the skill and 34 of 35 without: the skill made it worse. In three of five runs the opinion marked Triggering "not tested" and never said that the subject's one-line description is too thin to load reliably; an agent without the skill read the description and said so. The skill named only a trigger test as evidence for that lens. `references/lenses.md` now says what to read without one, and to grade it as read.
+
+In the repo:
 
 - The git history was rewritten on 2026-12-27 to take out a removed scaffold file that held the maker's home path, and a link to another repo in an old README. Every commit hash changed; the files at each release tag did not, and the commit hashes quoted in the docs are updated. A clone from before: `git fetch --tags --force && git reset --hard origin/main`.
 - The README is cut to 1,209 words before "Develop" (it was 2,729), and the full version moved to `docs/README-long.md`, linked from the top.

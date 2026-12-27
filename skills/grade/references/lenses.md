@@ -52,7 +52,7 @@ A README, a runbook, an article, a system prompt, an agent skill. Judge it by wh
 | Accuracy | Every claim, command, number and path matches the thing it describes, now | Each command run, each number traced to its source, each path checked to exist |
 | Clarity | One reading, one meaning: no contradictions, no gaps a reader has to guess across, no padding | Two readers (or runs) reach the same action; the contradictions and guesses found, quoted |
 | Portability | It works for its intended readers on their machines, not only its author's: no private names, paths or assumptions | A grep for the author's names, home paths and private references; a run on a different machine or account |
-| Triggering (skills only) | It loads when it should and stays out when it shouldn't | A trigger test: should-fire queries and near misses, with the rate for each |
+| Triggering (skills only) | It loads when it should and stays out when it shouldn't | A trigger test: should-fire queries and near misses, with the rate for each. Without one, read the description, which is all an agent sees when it decides: does it say what the skill does and when to load it, in the words a user would type, and what it is not for? A one-line "use when asked for X" is too thin to load reliably: say so and grade it as read, not as untested |
 
 ## Anything else
 
