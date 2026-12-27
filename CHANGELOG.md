@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.1.13 (2026-12-27)
+
+Found by an outside grade of 1.1.11 (Claude, in a Claude app), which graded Clarity B: "the scale does not separate B from B+, and nothing published shows that two runs give the same letter".
+
+- The grade scale gives each of the seven grades its own row, and a column with the fact that separates it from the grade above. B+ and B, and D and F, no longer share a definition. Each lens is the lowest row true of it, and its "why" line names the deciding fact.
+- A first grade can be an A or an A+: the top two rows are judged by the facts, not by criteria the grader wrote, and criteria are written only for what keeps a lens below A+.
+- `scripts/report.mjs` read an underscore in an agent or lens name (`ibm_bob_opinion.md`, `claude_opinion_security_and_privacy.md`) as no opinion, and skipped it in silence when another opinion sat beside it. Both now get a report, and a file named like an opinion that it can't read is named on stderr with exit 1.
+
+In the repo:
+
+- `scripts/eval-letters.mjs` (with tests) prints the letters each with-skill run gave, per lens, with their spread. On the round 13 runs: the overall was the same in all 20, and a lens moved one step in 14 of 36 cells, never more (round 15 in `docs/evals.md`).
+- README, the long README and SECURITY.md now name the same two network exceptions as SKILL.md (read-only calls to a live system the user asked to grade, and fetching the subject).
+- The install table says which version each agent was last tested on, and marks Codex and IBM Bob as unverified since.
+- The READMEs say the 1.1.11 run failed the 0.9 gate, and call the six cases that score the same with and without the skill guards.
+
 ## 1.1.12 (2026-12-27)
 
 - `SKILL.md` names its version in the frontmatter too (`metadata.version`), so a copy shows what it is without reading the body. The Claude app's "Version" on a skill counts uploads (v9 was the ninth upload, 1.1.11), not this version.

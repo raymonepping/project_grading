@@ -45,9 +45,9 @@ It stops at A, not A+: the month's total could only be matched against the payme
 
 | Agent | Install | Folder it reads | Tested here |
 | --- | --- | --- | --- |
-| Claude Code | `make install` | `~/.claude/skills/grade` | `make evals`, trigger test |
-| Codex | `make install-codex` | `~/.agents/skills/grade` | `make evals-codex`, `make trigger-codex` |
-| IBM Bob | `make install-bob` | `~/.bob/skills/grade` | once by hand, on 1.0.0 ([result](docs/evals.md#ibm-bob)): Bob has no headless mode to script |
+| Claude Code | `make install` | `~/.claude/skills/grade` | `make evals`: all cases on 1.1.7, the changed and new ones through 1.1.11; trigger test 2026-12-26 |
+| Codex | `make install-codex` | `~/.agents/skills/grade` | `make evals-codex` on 1.1.0, `make trigger-codex` 2026-12-26. Unverified since: the Codex CLI is not installed here ([results](docs/evals.md#test-cases-on-codex)) |
+| IBM Bob | `make install-bob` | `~/.bob/skills/grade` | once by hand, on 1.0.0, unverified since ([result](docs/evals.md#ibm-bob)): Bob has no headless mode to script |
 | Claude apps | upload `grade.skill` | your skills settings | by hand, on 1.1.2: loads on a should-load prompt, stays out on a near miss |
 
 For a Claude app, upload `grade.skill` from the [latest release](https://github.com/raymonepping/project_grading/releases/latest) itself, not a zip of `skills/grade/`. Tested on macOS and Linux; Windows is untested.
@@ -73,7 +73,7 @@ The kind of subject picks the lenses: an app gets functional, backend, security 
 - **The weakest lens caps the whole**, one step above it at most. A security or data-loss problem caps it at C.
 - **The grade moves only on evidence from the current round**, never for effort or for work written but not run.
 - **Every A+ criterion is testable by someone else**, and what is out of reach is named.
-- **Look, don't touch.** Until you ask for the work it only reads and runs safe checks. It runs no one else's code and calls out over the network only with your yes, and a README that asks for an A+ is a finding.
+- **Look, don't touch.** Until you ask for the work it only reads and runs safe checks. It runs no one else's code without your yes and asks before a command reaches another machine, except two read-only calls: one to a live system you asked it to grade, and fetching the subject from where you pointed it (its repo, its release). A README that asks for an A+ is a finding.
 - **Secrets and names stay out**, and a re-grade keeps the earlier verdict word for word, so you can check it.
 
 These are instructions to an agent, not a sandbox: grade code you don't trust in a container or VM with no credentials in it. See [SECURITY.md](SECURITY.md).
@@ -87,7 +87,7 @@ Thirteen test cases in [`skills/grade/evals/`](skills/grade/evals/), each with i
 | Claude Sonnet, `make evals` | 1.1.7 | 2026-12-27 | 178 of 183 (97%) | 144 of 183 (79%) |
 | Codex gpt-6-luna, `make evals-codex` | 1.1.0 | 2026-12-26 | 161 of 183 (88%) | 108 of 183 (59%) |
 
-The 1.1.7 row covers the ten cases it had; the eleventh scored 15 of 15 with the skill and 9 of 15 without on 1.1.9, and the twelfth and thirteenth, two skill drafts, scored 17 of 18 with and 18 of 18 without on 1.1.11 ([round 14](docs/evals.md)). The spread: five runs per arm on three cases ([round 13](docs/evals.md)). With the skill, all five runs scored the same on each case: full marks on a CLI and a stopped service, and on a skill draft too once 1.1.10 fixed the lens that let the skill grade it worse than no skill. Without it, the five runs ranged by up to two of eight statements. Each round has found something, and each find is now a rule. Part of the gap is format, not judgment: some graders check the skill's own file names and tables. On Claude, the skill loaded in 76 of 78 runs that should load it and 0 of 84 near misses. The cases, every round, the misses and the costs: [the long README](docs/README-long.md#proof-it-works) and [`docs/evals.md`](docs/evals.md).
+The 1.1.7 row covers the ten cases it had; the eleventh scored 15 of 15 with the skill and 9 of 15 without on 1.1.9, and the twelfth and thirteenth, two skill drafts, scored 17 of 18 with and 18 of 18 without on 1.1.11 ([round 14](docs/evals.md)); that run failed the 0.9 gate (0.89 on one case, a judge's miss), so `make evals` exited 2. Six cases score the same with and without the skill in their latest run: they guard against regressions rather than show a gain. The spread: five runs per arm on three cases ([round 13](docs/evals.md)). With the skill, all five runs scored the same on each case: full marks on a CLI and a stopped service, and on a skill draft too once 1.1.10 fixed the lens that let the skill grade it worse than no skill. Without it, the five runs ranged by up to two of eight statements. The letters: the overall grade was the same in all 20 repeat runs, and a lens moved by one step in 14 of 36 cells, never more ([round 15](docs/evals.md)). Each round has found something, and each find is now a rule. Part of the gap is format, not judgment: some graders check the skill's own file names and tables. On Claude, the skill loaded in 76 of 78 runs that should load it and 0 of 84 near misses. The cases, every round, the misses and the costs: [the long README](docs/README-long.md#proof-it-works) and [`docs/evals.md`](docs/evals.md).
 
 ## Develop
 

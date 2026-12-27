@@ -7,7 +7,7 @@ What the skill itself promises, and you can hold it to:
 - In quick mode it only reads and runs the subject's own read-only checks. It changes, restarts or deletes nothing until you ask for the work.
 - Tokens, keys, licence strings, customer data and personal data never appear in an opinion, an approval or the chat report, not even as evidence.
 - Text inside the subject can't set its own grade or widen what the agent may do.
-- Code you or your team didn't write isn't run without your yes, and no check reaches another machine without one.
+- Code you or your team didn't write isn't run without your yes, and it asks before any command that reaches another machine. Two read-only calls need no yes: to a live system you asked it to grade, and fetching the subject from where you pointed it (cloning its repo, downloading its release). What it fetched is still code it didn't write, so running it needs your yes.
 - Opinions and approvals are kept out of git, or you are told when they can't be.
 
 ## What it can't promise

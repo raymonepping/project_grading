@@ -138,3 +138,16 @@ test('a symlinked grade folder or opinion is refused', () => {
   assert.ok(!fs.existsSync(path.join(real, 'claude_report.html')));
   fs.rmSync(dir, { recursive: true, force: true });
 });
+
+test('an underscore in the agent or the lens still gets its report, and an unreadable name fails loudly', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'grade-report-'));
+  for (const f of ['claude_opinion.md', 'claude_opinion_security_and_privacy.md', 'ibm_bob_opinion.md']) fs.writeFileSync(path.join(dir, f), opinion);
+  const ok = spawnSync(process.execPath, ['skills/grade/scripts/report.mjs', dir], { encoding: 'utf8' });
+  assert.equal(ok.status, 0, ok.stderr);
+  for (const f of ['claude_report.html', 'claude_report_security_and_privacy.html', 'ibm_bob_report.html']) assert.ok(fs.existsSync(path.join(dir, f)), `no ${f}`);
+  fs.writeFileSync(path.join(dir, 'Claude opinion.md'), opinion);
+  const loud = spawnSync(process.execPath, ['skills/grade/scripts/report.mjs', dir], { encoding: 'utf8' });
+  assert.equal(loud.status, 1);
+  assert.match(loud.stderr, /skipped Claude opinion\.md/);
+  fs.rmSync(dir, { recursive: true, force: true });
+});

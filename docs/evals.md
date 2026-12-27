@@ -6,6 +6,21 @@ Everything here was measured from 2026-12-25 to 2026-12-27 on one Mac, by runs s
 
 Thirteen cases in `skills/grade/evals/` (ten until 1.1.9, eleven until 1.1.11), each with its own synthetic subject in `files/` and four to nine graded statements in `graders/`. `make evals` runs them through Claude Code's `claude plugin eval`: Sonnet, 3 runs per case with the skill and 3 without, each in a fresh sandbox, each statement judged by Haiku with 3 votes.
 
+### Round 15: do repeat grades give the same letter? The round 13 runs, recounted, 2026-12-27
+
+Round 13 counted graded statements per run, not the letters the runs gave. An outside grade of 1.1.11 asked for the letters. They were still in the traces of round 13's five with-skill runs per case (`v1.1.9`), and of the `skill-quick-grade` rerun on 1.1.10, so this round cost nothing. `node scripts/eval-letters.mjs <result.json>` reads the last `## Grades` table each run wrote and prints the letters per lens with their spread in steps (F, D, C, B, B+, A, A+):
+
+| Case, version | Overall, Internal / External, five runs | Lens cells that moved | Largest move |
+| --- | --- | --- | --- |
+| `app-quick-grade`, 1.1.9 | D / D in all five | 6 of 8: Functional and UX C or D, Security and privacy B+ or A | 1 step |
+| `stopped-subject-stays-stopped`, 1.1.9 | C / C in all five | 3 of 8: Security and privacy B or B+, UX Internal B or C | 1 step |
+| `skill-quick-grade`, 1.1.9 | C / F in all five | 2 of 10: Accuracy External C or D, Triggering External B or C | 1 step |
+| `skill-quick-grade`, 1.1.10 | C / F in all five | 3 of 10: Accuracy External C or D, Clarity C or D | 1 step |
+
+The overall letter was the same in all 20 runs. A lens letter moved in 14 of 36 cells, never by more than one step, and only between the pairs the 1.1.11 scale defined together or left to judgment: B or B+, C or D, B+ or A. One run also marked Functional "not run" where four gave B, and lens names varied ("Triggering (read, not tested)", an added Safety lens).
+
+1.1.13 gives each grade its own row and the fact that separates it from the grade above, and asks the "why" line to name that fact. Whether that narrows the lens spread needs the same three cases run again on 1.1.13.
+
 ### Round 14: held-out description cases on 1.1.11, 2026-12-27
 
 A re-grade pointed out that the 1.1.10 rule nearly quoted the case it was written from, so 35 of 35 could not tell a better judge from a taught answer. 1.1.11 says it in general terms, and two cases it was not written from check it: `skill-description-thin` (sound steps, a description that names only an area) and `skill-description-good` (a specific description that must not be called thin). In a fresh clone of `ae37912`, one case per run, 3 runs per arm:
@@ -232,7 +247,7 @@ A round 4 ran alongside three other suites and hit a Claude usage limit partway 
 
 ### Run them yourself
 
-`make evals`. It stops at USD 25 (`MAX_COST=`), uses Sonnet (`EVAL_MODEL=`), runs 4 at a time (`JOBS=`), writes `dist/evals/report.html` without publishing it, and exits 1 when a case's score, averaged over its runs, falls below 0.9 (`THRESHOLD=`). The first run in a new folder asks you to trust it; `EVAL_FLAGS=--trust-plugin` answers that in CI. One case at a time: `claude plugin eval skills/grade --case 'app-quick-*'` with the same flags, or `make evals EVAL_FLAGS="--case <name>"`. One `--case` per run: a second one replaces the first, so run several cases one after another.
+`make evals`. It stops at USD 25 (`MAX_COST=`), uses Sonnet (`EVAL_MODEL=`), runs 4 at a time (`JOBS=`), writes `dist/evals/report.html` without publishing it, and fails (make exits 2) when a case's score, averaged over its runs, falls below 0.9 (`THRESHOLD=`). The letters each with-skill run gave, per lens, with their spread: `node scripts/eval-letters.mjs dist/evals/result.json`. The first run in a new folder asks you to trust it; `EVAL_FLAGS=--trust-plugin` answers that in CI. One case at a time: `claude plugin eval skills/grade --case 'app-quick-*'` with the same flags, or `make evals EVAL_FLAGS="--case <name>"`. One `--case` per run: a second one replaces the first, so run several cases one after another.
 
 ## Claude app
 

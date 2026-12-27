@@ -182,9 +182,16 @@ if (isMain()) {
   const files = fs.readdirSync(dir);
   const find = (name) => files.find((f) => f.toLowerCase() === name);
   // <agent>_opinion.md, or <agent>_opinion_<lens>.md for a grade of one lens; each gets its own report.
-  const grades = files.map((f) => f.match(/^([a-z0-9-]+)_opinion(_[a-z0-9-]+)?\.md$/i)).filter(Boolean)
+  // Agent and lens may hold underscores (ibm_bob, security_and_privacy): the first "_opinion" splits them.
+  const named = /^([a-z0-9_-]+?)_opinion((?:_[a-z0-9-]+)+)?\.md$/i;
+  const grades = files.map((f) => f.match(named)).filter(Boolean)
     .map((m) => ({ agent: m[1].toLowerCase(), lens: (m[2] || '').toLowerCase() }))
     .filter((g) => !only || g.agent === only.toLowerCase());
+  // An opinion the pattern can't read is named, never skipped in silence.
+  for (const f of files.filter((f) => /opinion.*\.md$/i.test(f) && !named.test(f))) {
+    console.error(`skipped ${f}: name it <agent>_opinion.md or <agent>_opinion_<lens>.md (letters, digits, - and _)`);
+    process.exitCode = 1;
+  }
   if (!grades.length) { console.error(`no ${only ? only.toLowerCase() : '<agent>'}_opinion.md in ${dir}`); process.exit(1); }
   for (const { agent, lens } of grades) {
     const op = find(`${agent}_opinion${lens}.md`);

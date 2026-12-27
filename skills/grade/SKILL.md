@@ -3,7 +3,7 @@ name: grade
 description: Grade anything the user built or set up (a project, repo, app, CLI, lab, platform, cluster, homelab, workstation, dotfiles, dev setup, CI or release pipeline, README or agent skill), F to A+, honestly and on evidence. Load it first, before looking at the subject, whenever the user asks for a grade, a rating, "is this any good", an honest opinion of the whole thing, what an A+ would take, a re-grade after fixes, or a sign-off or approval; also for a grade of one quality of a whole setup (UX, security, reliability, reproducibility). Writes an opinion (audiences, a grade per lens, testable A+ criteria), lifts the grade when asked, and signs off with a graded approval that cites its evidence. Not for reviewing one diff or PR, editing prose, or marking essays against a rubric.
 license: GPL-3.0-only, see LICENSE and NOTICE
 metadata:
-  version: "1.1.12"
+  version: "1.1.13"
 ---
 
 # Grade
@@ -81,13 +81,19 @@ Rules for every kind:
 
 ## Grades
 
-| Grade | Means |
-| --- | --- |
-| A+ | Every criterion met, with fresh evidence on the current state. The only gaps are named out-of-reach items. |
-| A | Every criterion met, but some evidence is older than the last change, or one criterion is met with a stated limit. |
-| B+ / B | Works and is honest for its maker. The proof rests mostly on the maker's own environment and reading. |
-| C | Works on the happy path. A user would hit a wrong result, a dead end or a lost afternoon. |
-| D / F | Misleads its user, loses data, leaks a secret, or doesn't run. |
+Grade each lens for each audience by the lowest row that is true of it. The last column is the fact that decides between a row and the one above it: name that fact in the lens's "why" line, so a reader sees what would move the grade and a second grader reading the same evidence lands on the same letter.
+
+| Grade | Means | Not the grade above, because |
+| --- | --- | --- |
+| A+ | Every claim the lens rests on was checked by a run on the current state, on an environment like the audience's. The only gaps are named out-of-reach items. | |
+| A | The same, but one piece of evidence is older than the last change to what it covers, or one check passed with a stated limit. | one stale piece of evidence or one stated limit |
+| B+ | Nothing found that the audience would hit, but the proof that their path works is the maker's: their own machine, their own record, or your reading. | nobody has run the audience's path where they will run it (a fresh clone, an empty home folder, their platform) |
+| B | Works for its maker. The audience would hit a problem they get past in minutes: a wrong step in the docs, an unclear error, a case it doesn't handle but says so. | at least one such problem is open |
+| C | Works on the happy path. A common path (a second machine, a bad input, a re-run) ends in a wrong result, a dead end or a lost afternoon. | a common path fails, not just slows them down |
+| D | Runs, but misleads: a result that looks right and is wrong, or a promise in its docs, output or safety rules that doesn't hold. | the user can't tell that it failed |
+| F | Doesn't run, or loses data, or leaks a secret. | it can't be used as documented without harm |
+
+A first grade can be an A or an A+. The A+ criteria are yours, so judge the top two rows by the facts above, not by your own list: a lens with nothing left to prove gets no criterion. Write criteria only for what keeps a lens below A+.
 
 **Fresh evidence** was produced on the state being graded: the current commit, config or running version. Evidence from before the last change to the thing it covers is stale, however recent; so is a reading of a live system (health, counts, clock) older than a day. Say the date of every piece of evidence you cite.
 
@@ -98,7 +104,7 @@ The grade moves only on evidence from the current round. Never raise it for effo
 ```markdown
 # <Agent>'s opinion on <subject>
 
-<What it is, in one line.> Graded for <audience 1> and <audience 2>. First written <date> against <commit, version or the state checked>, by <agent and model> with grade 1.1.12. Each revision updates the status, the grades and the "Where it stands" line; the opinion text from "The short version" on stays as written, so you can check me against it.
+<What it is, in one line.> Graded for <audience 1> and <audience 2>. First written <date> against <commit, version or the state checked>, by <agent and model> with grade 1.1.13. Each revision updates the status, the grades and the "Where it stands" line; the opinion text from "The short version" on stays as written, so you can check me against it.
 
 ## Status
 <date of this revision; one row per issue: # | Lens | Issue | State (open / fixed: how / decided by the maker: what) | Where>
@@ -106,7 +112,7 @@ The grade moves only on evidence from the current round. Never raise it for effo
 ## Grades
 | Lens | Internal (private, producer) | External (public, consumer) | Why, in one line |
 | --- | --- | --- | --- |
-| <lens> | <grade or n/a> | <grade or n/a> | ... |
+| <lens> | <grade or n/a> | <grade or n/a> | <the fact that kept it from the grade above; for A+, the run that earned it> |
 | **Overall** | **<grade>** | **<grade>** | capped by <lens> |
 
 ## How it gets an A+
@@ -168,7 +174,7 @@ Update the opinion's status table as each criterion closes.
 ```markdown
 # <Agent>'s approval of <subject>
 
-Written <date>, against <commit, version or state>, by <agent and model> with grade 1.1.12. It follows `<agent>_opinion.md`. Graded for <audiences>. <If you made the changes yourself: "I made these changes myself, so this is a self-review: read the evidence column, not the verdict.">
+Written <date>, against <commit, version or state>, by <agent and model> with grade 1.1.13. It follows `<agent>_opinion.md`. Graded for <audiences>. <If you made the changes yourself: "I made these changes myself, so this is a self-review: read the evidence column, not the verdict.">
 
 ## Grade
 **<overall grade>** (was <previous> on <date>). <one paragraph: why this grade and not the next one up>

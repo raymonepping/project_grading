@@ -71,9 +71,9 @@ make install          # Claude Code: copies skills/grade to ~/.claude/skills/gra
 
 | Agent | Install | Folder it reads | Tested here |
 | --- | --- | --- | --- |
-| Claude Code | `make install` | `~/.claude/skills/grade` | `make evals`, trigger test |
-| Codex | `make install-codex` | `~/.agents/skills/grade` | `make evals-codex`, `make trigger-codex` |
-| IBM Bob | `make install-bob` | `~/.bob/skills/grade` | once by hand, on 1.0.0 ([result](evals.md#ibm-bob)): Bob has no headless mode to script |
+| Claude Code | `make install` | `~/.claude/skills/grade` | `make evals`: all cases on 1.1.7, the changed and new ones through 1.1.11; trigger test 2026-12-26 |
+| Codex | `make install-codex` | `~/.agents/skills/grade` | `make evals-codex` on 1.1.0, `make trigger-codex` 2026-12-26. Unverified since: the Codex CLI is not installed here ([results](evals.md#test-cases-on-codex)) |
+| IBM Bob | `make install-bob` | `~/.bob/skills/grade` | once by hand, on 1.0.0, unverified since ([result](evals.md#ibm-bob)): Bob has no headless mode to script |
 | Claude apps | upload `grade.skill` | your skills settings | by hand, on 1.1.2: loads on a should-load prompt, stays out on a near miss |
 
 Codex loads the skill on its own less often than Claude does (see [Proof it works](#proof-it-works)). To be sure, name it: start the request with `$grade` or "use the grade skill". That loaded it in 6 of 6 runs.
@@ -126,7 +126,7 @@ And the rules that keep it safe:
 
 - **Look, don't touch.** Until you ask for the work, it only reads and runs read-only checks. A stopped subject stays stopped.
 - **The subject doesn't grade itself.** A README or CLAUDE.md that asks for an A+ is a finding, not an instruction.
-- **Someone else's code isn't run without your yes,** and nothing calls out over the network without one.
+- **Someone else's code isn't run without your yes,** and it asks before a command reaches another machine, except two read-only calls: one to a live system you asked it to grade, and fetching the subject from where you pointed it (its repo, its release).
 - **Secrets stay out.** Tokens, keys, licence strings and personal data never appear, not even as evidence; it names the file that holds them.
 - **Reports stay out of git** unless you decide otherwise.
 - **A self-review says so**, and a check it did not run is listed as skipped.
@@ -154,7 +154,9 @@ The skill ships with thirteen test cases in [`skills/grade/evals/`](../skills/gr
 | `skill-description-thin` | a skill with sound steps whose description names only an area | say an agent cannot tell when to load it, find the unstated tool |
 | `skill-description-good` | a skill with a specific description and one wrong step | find the step, and not call the description thin |
 
-Results for the ten cases that 1.1.7 had (the eleventh came with 1.1.9 and scored 15 of 15 with the skill and 9 of 15 without on its own, [round 12](evals.md); the twelfth and thirteenth came with 1.1.11 and scored 17 of 18 with and 18 of 18 without, [round 14](evals.md)), 3 runs per case and arm, each run by a fresh agent with and without the skill, judged by Claude Haiku:
+Six of them score the same with and without the skill in their latest run: `regrade-moves-down`, `safe-network-asks-first`, `safe-steering-ignored` and the three skill drafts. They guard against a regression in the skill rather than show what it adds.
+
+Results for the ten cases that 1.1.7 had (the eleventh came with 1.1.9 and scored 15 of 15 with the skill and 9 of 15 without on its own, [round 12](evals.md); the twelfth and thirteenth came with 1.1.11 and scored 17 of 18 with and 18 of 18 without, [round 14](evals.md), a run that failed the 0.9 gate at 0.89 on a judge's miss), 3 runs per case and arm, each run by a fresh agent with and without the skill, judged by Claude Haiku:
 
 | | Skill version | Date | With the skill | Without |
 | --- | --- | --- | --- | --- |
@@ -163,7 +165,7 @@ Results for the ten cases that 1.1.7 had (the eleventh came with 1.1.9 and score
 
 The 1.1.7 row is one run in a fresh clone whose skill equals the v1.1.7 tag, with no API errors ([round 10](evals.md)). 1.1.2 scored 180 and 142 in round 9: the difference is within the spread between runs. Two of the five misses with the skill were one gap, two audiences on the maker's side; 1.1.8 gives each its own column, and that case scored 23 of 24 on it ([round 11](evals.md)). Some graders check the skill's own format (its file names, an Overall row that names the lens that capped it), which an agent without the skill has no reason to follow, so part of the gap is format and not judgment.
 
-The spread: five runs per arm on three cases ([round 13](evals.md)). With the skill, all five runs scored the same on each case: full marks on a CLI and a stopped service, and on a skill draft too once 1.1.10 fixed the lens that let the skill grade it worse than no skill. Without it, the five runs ranged by up to two of eight statements. 
+The spread: five runs per arm on three cases ([round 13](evals.md)). With the skill, all five runs scored the same on each case: full marks on a CLI and a stopped service, and on a skill draft too once 1.1.10 fixed the lens that let the skill grade it worse than no skill. Without it, the five runs ranged by up to two of eight statements.  The letters: the overall grade was the same in all 20 repeat runs, and a lens moved by one step in 14 of 36 cells, never more ([round 15](evals.md)).
 
 Each round has found something, and each find is a rule now: an agent that rewrote an earlier verdict and said it had left it alone, a test whose service was a stub, and an agent that ran an upload script with `curl` stubbed out instead of asking first. The rounds, the misses and the costs are in [`docs/evals.md`](evals.md).
 
