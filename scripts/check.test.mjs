@@ -39,6 +39,9 @@ const broken = {
   'grader without header': [{ 'evals/one-case/graders/01-graded.md': 'It is graded.\n' }, /type header/],
   'em dash': [{ 'references/more.md': '# More — text\n' }, /em dash/],
   'private home path': [{ 'references/more.md': 'see /Users/someone/x\n' }, /private reference/],
+  'private path in a script': [{ 'scripts/report.mjs': "const out = '/Users/someone/x';\n" }, /scripts\/report.mjs: private reference/],
+  'private name in a JSON fixture': [{ 'evals/one-case/files/data.json': '{"owner": "raymon"}\n' }, /data.json: private reference/],
+  'em dash in a script': [{ 'scripts/report.mjs': '// a — b\n' }, /report.mjs: contains an em dash/],
 };
 
 for (const [name, [edit, expected]] of Object.entries(broken)) {
@@ -47,3 +50,7 @@ for (const [name, [edit, expected]] of Object.entries(broken)) {
     assert.ok(problems.some(p => expected.test(p)), `expected ${expected} in ${JSON.stringify(problems)}`);
   });
 }
+
+test('the licence files may name the author', () => {
+  assert.deepEqual(checkSkill(makeSkill({ NOTICE: 'Copyright (C) 2026 Raymon Example\n' })), []);
+});

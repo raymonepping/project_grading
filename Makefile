@@ -41,15 +41,18 @@ package-check: package ## Prove dist/grade.skill holds exactly skills/grade with
 	@rm -rf dist/.unpacked
 
 install: check ## Install for Claude Code in ~/.claude/skills/grade (FORCE=1 replaces one that exists)
+	@# Every path is quoted: a home folder with a space in it must never split DEST.
+	@case "$$(basename "$(DEST)")" in grade) ;; *) echo "refusing: DEST must end in /grade, got $(DEST)"; exit 1;; esac
 	@if [ -e "$(DEST)" ] && [ "$(FORCE)" != 1 ]; then echo "$(DEST) exists; run make install FORCE=1 to replace it"; exit 1; fi
-	@rm -rf "$(DEST)" && mkdir -p "$(dir $(DEST))" && cp -R $(SKILL) "$(DEST)" && rm -rf "$(DEST)/evals"
+	@if [ -e "$(DEST)" ] && ! grep -qs '^name: grade$$' "$(DEST)/SKILL.md"; then echo "refusing: $(DEST) is not a copy of this skill; move it away yourself"; exit 1; fi
+	@rm -rf "$(DEST)" && mkdir -p "$$(dirname "$(DEST)")" && cp -R "$(SKILL)" "$(DEST)" && rm -rf "$(DEST)/evals"
 	@echo "installed in $(DEST)"
 
 install-codex: ## Install for Codex in ~/.agents/skills/grade (FORCE=1 replaces)
-	@$(MAKE) --no-print-directory install DEST=$(CODEX_DEST)
+	@$(MAKE) --no-print-directory install DEST="$(CODEX_DEST)"
 
 install-bob: ## Install for IBM Bob in ~/.bob/skills/grade (FORCE=1 replaces)
-	@$(MAKE) --no-print-directory install DEST=$(BOB_DEST)
+	@$(MAKE) --no-print-directory install DEST="$(BOB_DEST)"
 
 uninstall: ## Remove every installed copy of this skill (only folders whose SKILL.md says name: grade)
 	@for d in "$(CLAUDE_DEST)" "$(CODEX_DEST)" "$(BOB_DEST)"; do \
@@ -58,14 +61,14 @@ uninstall: ## Remove every installed copy of this skill (only folders whose SKIL
 installed: ## Show each install location: same as the source, different, or absent
 	@for d in "$(CLAUDE_DEST)" "$(CODEX_DEST)" "$(BOB_DEST)"; do \
 	  if [ ! -e "$$d" ]; then echo "absent     $$d"; \
-	  elif diff -rq --exclude=evals --exclude=.DS_Store $(SKILL) "$$d" >/dev/null; then echo "same       $$d"; \
+	  elif diff -rq --exclude=evals --exclude=.DS_Store "$(SKILL)" "$$d" >/dev/null; then echo "same       $$d"; \
 	  else echo "DIFFERENT  $$d (make install FORCE=1, or install-codex / install-bob)"; fi; done
 
 evals: ## Run the test cases with and without the skill (real, billed; MAX_COST=25 USD cap, report in dist/evals/)
-	@mkdir -p $(EVAL_OUT)
-	cd $(SKILL) && claude plugin eval . --model $(EVAL_MODEL) --allow-tools Write,Edit,Bash --scaffold \
-	  --no-publish --max-cost-usd $(MAX_COST) --threshold $(THRESHOLD) -j $(JOBS) --output-dir $(EVAL_OUT) \
-	  --json $(EVAL_OUT)/result.json --report $(EVAL_OUT)/report.html $(EVAL_FLAGS)
+	@mkdir -p "$(EVAL_OUT)"
+	cd "$(SKILL)" && claude plugin eval . --model $(EVAL_MODEL) --allow-tools Write,Edit,Bash --scaffold \
+	  --no-publish --max-cost-usd $(MAX_COST) --threshold $(THRESHOLD) -j $(JOBS) --output-dir "$(EVAL_OUT)" \
+	  --json "$(EVAL_OUT)/result.json" --report "$(EVAL_OUT)/report.html" $(EVAL_FLAGS)
 	@echo "report: $(EVAL_OUT)/report.html"
 
 evals-codex: ## The same test cases through Codex (codex exec), with and without the skill (real, billed; results in dist/evals-codex/)

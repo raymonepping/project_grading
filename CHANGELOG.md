@@ -1,7 +1,14 @@
 # Changelog
 
-## Unreleased (repo only; the package is unchanged)
+## 1.1.4 (2026-12-27)
 
+Found by a second independent grade (B+ for the maker, C for the public: one data-loss bug capped it). Every fix has a regression test in `make test` that fails on the old code.
+
+- Data loss: `make install-codex` and `make install-bob` with `FORCE=1` deleted the wrong folder when the home folder had a space in its name (`/x/ray epping` removed `/x/ray`). Every path in the Makefile is quoted now, and `make install` refuses a destination that does not end in `/grade` or that holds something other than this skill, even with `FORCE=1`.
+- `scripts/report.mjs` wrote nothing and exited 0 when run through a symlink or from a path with a space; so did `scripts/check.mjs`, which made `make verify` a false green there. Both compare real paths now.
+- `make check` reads every text file in the skill (scripts, JSON, fixtures) for private names and em dashes, not only Markdown. The licence files may name the author.
+- `make version-check` also fails when `VERSION` differs from the version in SKILL.md.
+- README: the 1.1.2 results join two runs in one clone (a usage limit cut the first after five cases); the cases have not been rerun on 1.1.3 or 1.1.4; part of the gap is format. The sample's public Functional A is now marked as one both later graders put at B+.
 - Docs: the Claude-app check is done. `grade.skill` uploads, loads on a should-load prompt and stays out on a near miss (`docs/evals.md`, "Claude app").
 
 ## 1.1.3 (2026-12-27)

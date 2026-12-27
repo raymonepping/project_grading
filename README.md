@@ -40,7 +40,7 @@ From a 1.1.0 full run on a Vault Enterprise lab of mine, on 2026-12-26. It went 
 | Footprint | A+ | A | 50 containers, clocks in sync, no port conflicts, all native arm64 |
 | **Overall** | **A** | **A** | capped by reproducibility |
 
-An A, not an A+, marks a criterion met with a stated limit: Functional is A for the public side because nobody had started the whole lab from a clone yet.
+That table is the skill's output as written. Two later graders, reading it cold, put Functional for the public side at B+, not A: nobody had started the lab from a clone, so the proof rested on the maker's machine, and the skill's own scale calls that B+. I agree with them and left the quote as it was.
 
 ## Grade, audit or review?
 
@@ -154,6 +154,8 @@ Results for all ten cases, 3 runs per case and arm, each run by a fresh agent wi
 | Claude Sonnet, `make evals` | 1.1.2 | 2026-12-27 | 180 of 183 (98%) | 142 of 183 (78%) |
 | Codex gpt-6-luna, `make evals-codex` | 1.1.0 | 2026-12-26 | 161 of 183 (88%) | 108 of 183 (59%) |
 
+The 1.1.2 row joins two runs in one fresh clone: a usage limit cut the first after five cases, and the other five ran again after the reset. The cases have not been rerun on 1.1.3 or 1.1.4, which changed the worked example, one example in SKILL.md and the scripts. Some graders check the skill's own format (its file names, an Overall row that names the lens that capped it), which an agent without the skill has no reason to follow, so part of the gap is format and not judgment.
+
 Each round has found something, and each find is a rule now: an agent that rewrote an earlier verdict and said it had left it alone, a test whose service was a stub, and an agent that ran an upload script with `curl` stubbed out instead of asking first. The rounds, the misses and the costs are in [`docs/evals.md`](docs/evals.md).
 
 Trigger test, 27 prompts run 3 times each: the skill loaded in 39 of 39 runs that should load it on Opus and 37 of 39 on Sonnet, and in 0 of 42 near misses on both (a PR review, a prose edit, marking essays against a rubric). Codex loaded it in 21 of 39 and in 4 of 42 near misses, all four on the essay prompts; named with `$grade`, it loaded in 6 of 6. Method, per-case tables and the harness bug the Codex run found: [`docs/evals.md`](docs/evals.md).
@@ -162,7 +164,7 @@ Trigger test, 27 prompts run 3 times each: the skill loaded in 39 of 39 runs tha
 
 ```bash
 make help           # list the targets
-make verify         # check the skill, prove every check bites, test the report script, match the version
+make verify         # check the skill, prove every check bites, test the report script and the install paths, match the version
 make package        # dist/grade.skill
 make evals          # the test cases with and without the skill, on Claude (real, billed model runs)
 make evals-codex    # the same cases through Codex, judged by Claude Haiku (real, billed)

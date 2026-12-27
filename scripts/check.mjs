@@ -3,6 +3,7 @@
 // writing rules and private leftovers. Usage: node scripts/check.mjs [skill-dir]
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const PRIVATE = [
   /\/Users\/[a-z]/i,            // a home folder on a Mac
@@ -11,6 +12,8 @@ const PRIVATE = [
   /\bvault_[a-z]+/,             // the maker's lab repos
   /\bHashiCorp SE\b/,
 ];
+
+const LICENCE_FILES = new Set(['LICENSE', 'NOTICE']);
 
 function frontmatter(text) {
   const m = text.match(/^---\n([\s\S]*?)\n---\n/);
@@ -74,16 +77,22 @@ export function checkSkill(dir) {
     }
   }
 
-  for (const f of walk(dir).filter(f => f.endsWith('.md'))) {
+  // Every text file ships (scripts, JSON, fixtures), so every one is read; binary files are skipped.
+  for (const f of walk(dir)) {
     const rel = path.relative(dir, f);
-    const body = fs.readFileSync(f, 'utf8');
+    const buf = fs.readFileSync(f);
+    if (buf.includes(0)) continue;
+    const body = buf.toString('utf8');
     if (body.includes('—')) problems.push(`${rel}: contains an em dash`);
+    if (LICENCE_FILES.has(rel)) continue; // the licence must name its author (NOTICE term 1)
     for (const re of PRIVATE) if (re.test(body)) problems.push(`${rel}: private reference matches ${re}`);
   }
   return problems;
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+// Run as a script: compare real paths, so a space (%20 in the URL) or a symlink still counts.
+const isMain = () => { try { return fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url)); } catch { return false; } };
+if (isMain()) {
   const dir = path.resolve(process.argv[2] ?? 'skills/grade');
   const problems = checkSkill(dir);
   for (const p of problems) console.log(`FAIL  ${p}`);

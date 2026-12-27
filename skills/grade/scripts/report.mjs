@@ -5,6 +5,7 @@
 //   node report.mjs <folder> [agent]      (agent defaults to every *_opinion.md in the folder)
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const GRADES = ['A+', 'A', 'B+', 'B', 'C', 'D', 'F'];
@@ -160,7 +161,9 @@ ${approval ? `<section id="approval">${markdown(approval)}</section>` : ''}
 `;
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname)) {
+// Run as a script: compare real paths, so a space (%20 in the URL) or a symlink still counts.
+const isMain = () => { try { return fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url)); } catch { return false; } };
+if (isMain()) {
   const [dir, only] = process.argv.slice(2);
   if (!dir || !fs.existsSync(dir)) { console.error('usage: node report.mjs <folder> [agent]'); process.exit(2); }
   const agents = only ? [only.toLowerCase()] : fs.readdirSync(dir).map((f) => f.match(/^([a-z0-9-]+)_opinion\.md$/i)?.[1]?.toLowerCase()).filter(Boolean);
