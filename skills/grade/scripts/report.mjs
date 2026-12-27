@@ -98,8 +98,10 @@ export function overall(md) {
   const head = splitRow(lines[h]);
   const row = splitRow(lines[at]);
   // Audience columns only: "Was" holds the previous grade and "Why" the reason, never a current grade.
-  return head.slice(1).map((aud, k) => ({ audience: aud.trim(), grade: (row[k + 1] || '').replace(/\*\*/g, '').trim() }))
-    .filter((x) => !/^(was|why)\b/i.test(x.audience) && GRADES.includes(x.grade));
+  // The leading grade counts, so "A (was B+)" reads as A and the audience stays in the header.
+  const lead = (c) => ((c || '').replace(/\*\*/g, '').trim().match(/^(A\+|B\+|[ABCDF])(?![\w+])/) || [])[1];
+  return head.slice(1).map((aud, k) => ({ audience: aud.trim(), grade: lead(row[k + 1]) }))
+    .filter((x) => !/^(was|why)\b/i.test(x.audience) && x.grade);
 }
 
 const CSS = `
@@ -112,6 +114,7 @@ header.card h1{margin:0 0 .35rem;font-size:1.6rem;line-height:1.2}
 header.card p{margin:0;color:#c9d1dc}
 header.card code{background:rgba(255,255,255,.14);color:#fff}
 .overalls{display:flex;gap:1rem;flex-wrap:wrap}
+header.card p.clash{margin-top:.6rem;color:#ffd59a;font-weight:600}
 .overalls div{text-align:center;min-width:6.5rem}
 .overalls .big{display:block;font-size:2.6rem;font-weight:750;line-height:1;padding:.55rem .75rem;border-radius:10px;background:#fff;color:var(--ink)}
 .overalls small{display:block;margin-top:.4rem;color:#c9d1dc;font-size:.8rem}
@@ -143,7 +146,13 @@ export function render({ agent, opinion, approval, lens = '' }) {
   const h1 = (opinion.match(/^# (.+)$/m) || [])[1] || `${agent} report`;
   const subject = h1.replace(/^.*?(opinion|approval) (on|of) /i, '');
   const where = (opinion.match(/^Where it stands: (.+)$/m) || [])[1];
-  const grades = overall(approval || '').length ? overall(approval) : overall(opinion);
+  // The opinion's grades lead, as its "Where it stands" line does; an approval that disagrees is shown, never hidden.
+  const fromOpinion = overall(opinion);
+  const fromApproval = overall(approval || '');
+  const grades = fromOpinion.length ? fromOpinion : fromApproval;
+  const key = (gs) => gs.map((g) => `${g.audience} ${g.grade}`).join(', ');
+  const clash = fromOpinion.length && fromApproval.length && key(fromOpinion) !== key(fromApproval)
+    ? `<p class="clash">The opinion says ${esc(key(fromOpinion))}; the approval says ${esc(key(fromApproval))}. One of them is out of date.</p>` : '';
   const big = grades.map((g) => `<div><span class="big g-${gradeClass(g.grade)}">${esc(g.grade)}</span><small>${esc(g.audience)}</small></div>`).join('');
   const nav = approval ? '<nav><a href="#opinion">Opinion</a><a href="#approval">Approval</a></nav>' : '';
   return `<!DOCTYPE html>
@@ -153,7 +162,7 @@ export function render({ agent, opinion, approval, lens = '' }) {
 <title>${esc(subject)}: grade report</title>
 <style>${CSS}</style></head>
 <body><main>
-<header class="card"><div><h1>${inline(subject)}</h1>${where ? `<p>Where it stands: ${inline(where)}</p>` : ''}</div><div class="overalls">${big}</div></header>
+<header class="card"><div><h1>${inline(subject)}</h1>${where ? `<p>Where it stands: ${inline(where)}</p>` : ''}${clash}</div><div class="overalls">${big}</div></header>
 ${nav}
 <section id="opinion">${markdown(opinion)}</section>
 ${approval ? `<section id="approval">${markdown(approval)}</section>` : ''}

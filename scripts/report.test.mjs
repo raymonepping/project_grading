@@ -72,7 +72,7 @@ test('the script writes <agent>_report.html beside the files, for each agent', (
 test('the header shows current grades only, not the Was column', () => {
   const approval = "# Claude's approval of tally\n\n| Lens | Me | Was |\n| --- | --- | --- |\n| **Overall** | **A** | **B+** |\n";
   assert.deepEqual(overall(approval), [{ audience: 'Me', grade: 'A' }]);
-  const html = render({ agent: 'claude', opinion, approval });
+  const html = render({ agent: 'claude', opinion: approval, approval });
   assert.equal((html.match(/class="big /g) || []).length, 1);
 });
 
@@ -90,4 +90,17 @@ test('a one-lens grade gets its own report, beside the full one', () => {
   assert.match(fs.readFileSync(path.join(dir, 'claude_report_security.html'), 'utf8'), /tally security/);
   assert.match(fs.readFileSync(path.join(dir, 'claude_report.html'), 'utf8'), /<title>tally: grade report/);
   fs.rmSync(dir, { recursive: true, force: true });
+});
+
+test('an Overall cell with a note keeps its audience in the header', () => {
+  const md = '| Lens | Me | You |\n| --- | --- | --- |\n| **Overall** | **A (was B+)** | **C** |\n';
+  assert.deepEqual(overall(md), [{ audience: 'Me', grade: 'A' }, { audience: 'You', grade: 'C' }]);
+});
+
+test('an approval that disagrees with the opinion is shown, not hidden', () => {
+  const approval = "# Claude's approval of tally\n\n| Lens | Me | Team |\n| --- | --- | --- |\n| **Overall** | **A+** | **A+** |\n";
+  const html = render({ agent: 'claude', opinion, approval });
+  assert.match(html, /class="big g-b">B<\/span><small>Me/);
+  assert.match(html, /class="clash">The opinion says Me B, Team C; the approval says Me A\+, Team A\+/);
+  assert.doesNotMatch(render({ agent: 'claude', opinion, approval: opinion }), /class="clash"/);
 });

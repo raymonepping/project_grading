@@ -96,7 +96,7 @@ The grade moves only on evidence from the current round. Never raise it for effo
 ```markdown
 # <Agent>'s opinion on <subject>
 
-<What it is, in one line.> Graded for <audience 1> and <audience 2>. First written <date> against <commit, version or the state checked>, by <agent and model> with grade 1.1.5. Each revision updates the status, the grades and the "Where it stands" line; the opinion text from "The short version" on stays as written, so you can check me against it.
+<What it is, in one line.> Graded for <audience 1> and <audience 2>. First written <date> against <commit, version or the state checked>, by <agent and model> with grade 1.1.6. Each revision updates the status, the grades and the "Where it stands" line; the opinion text from "The short version" on stays as written, so you can check me against it.
 
 ## Status
 <date of this revision; one row per issue: # | Lens | Issue | State (open / fixed: how / decided by <user>: what) | Where>
@@ -166,7 +166,7 @@ Update the opinion's status table as each criterion closes.
 ```markdown
 # <Agent>'s approval of <subject>
 
-Written <date>, against <commit, version or state>, by <agent and model> with grade 1.1.5. It follows `<agent>_opinion.md`. Graded for <audiences>. <If you made the changes yourself: "I made these changes myself, so this is a self-review: read the evidence column, not the verdict.">
+Written <date>, against <commit, version or state>, by <agent and model> with grade 1.1.6. It follows `<agent>_opinion.md`. Graded for <audiences>. <If you made the changes yourself: "I made these changes myself, so this is a self-review: read the evidence column, not the verdict.">
 
 ## Grade
 **<overall grade>** (was <previous> on <date>). <one paragraph: why this grade and not the next one up>

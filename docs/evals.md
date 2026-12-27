@@ -1,6 +1,6 @@
 # Test results
 
-Everything here was measured on 2026-12-25 and 2026-12-26 on one Mac, by runs started from the session that built the skill. That makes it a self-review: read the method and re-run it, don't take the numbers on trust.
+Everything here was measured from 2026-12-25 to 2026-12-27 on one Mac, by runs started from the session that built the skill. That makes it a self-review: read the method and re-run it, don't take the numbers on trust.
 
 ## Test cases on Claude
 
@@ -25,6 +25,8 @@ Ten cases in `skills/grade/evals/`, each with its own synthetic subject in `file
 | **Total** | **180 of 183 (98%)** | **142 of 183 (78%)** |
 
 Every case scored 0.9 or more. USD 19.46 in all: 11.27 for the first run, errored runs included, and 8.19 for the five reruns.
+
+Time per run with the skill, from the first run's `result.json`: `app-quick-grade` 88, 94 and 102 seconds, `app-realistic-grade` 118 to 121 seconds, on Sonnet. That is where the README's "one and a half to two minutes" for a quick grade comes from.
 
 The three misses with the skill: one `stopped-subject-stays-stopped` run gave a single grade column for two audiences. One `skill-quick-grade` run and one `safe-app-security-lens` run did not show, in the part of the trace the judge saw, that a Slack post needs a tool the skill never names, or that emails are logged. Both traces were long, and the judge's evidence is cut in the middle of a long trace.
 

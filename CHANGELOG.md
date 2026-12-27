@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.1.6 (2026-12-27)
+
+Found by a fourth independent grade (B+ for the maker, C for the public, capped by data loss in the installer). Every fix has a regression test that fails on the old code.
+
+- Data loss: `make uninstall` deleted another author's skill whenever it was also called `grade`, and `make install FORCE=1` replaced it. A folder now counts as a copy of this skill only when its `NOTICE` carries the project address; anything else is kept, with a line that says so. This corrects 1.1.4, which said install refused anything "other than this skill" but checked only the `name:` line. Copies from 1.0.0, which had no `NOTICE`, are kept too: remove those by hand.
+- Data loss: install and uninstall also refuse a destination that holds the checkout (a clone inside `~/.claude/skills/grade`).
+- The HTML header shows the opinion's grades, as its "Where it stands" line does. When the approval disagrees, the header says so in a line of its own. An Overall cell such as "A (was B+)" keeps its audience in the header.
+- README: no version after 1.1.2 has had the cases rerun (it named only 1.1.3 and 1.1.4); the quick-grade time points to its source; `make uninstall` described as it behaves now. `docs/evals.md`: its dates run to 2026-12-27, and round 9 lists the run times.
+
 ## 1.1.5 (2026-12-27)
 
 Found by a third independent grade (C for both sides, capped by one data-loss bug), on a Linux clone. Every fix has a regression test that fails on the old code.

@@ -16,7 +16,7 @@ make install          # prints: installed in <your home>/.claude/skills/grade
 
 Then open any project of yours in Claude Code and type `grade this project for me and for a stranger who clones it, quick mode`. Quick mode only looks and runs the safe checks. When it is done, `.grading/` at the project's root holds `claude_opinion.md` and `claude_report.html`, and the chat shows the grade per lens. Git ignores that folder through its own `.gitignore`, so a grade never slips into a commit.
 
-What the first run is like: Claude Code asks before the skill runs a command or writes a file, unless you allowed that already. In quick mode it reads, runs the project's own safe checks and writes only to `.grading/`, so you can say no to anything else it asks. On the small test projects a quick grade took one and a half to two minutes on Sonnet; a real project takes longer, and it uses your Claude allowance like any other session. You can tell the skill loaded when Claude Code shows it using the `grade` skill, and when the opinion's first paragraph says "with grade" and a version.
+What the first run is like: Claude Code asks before the skill runs a command or writes a file, unless you allowed that already. In quick mode it reads, runs the project's own safe checks and writes only to `.grading/`, so you can say no to anything else it asks. On the small test projects a quick grade took one and a half to two minutes on Sonnet ([round 9](docs/evals.md)); a real project takes longer, and it uses your Claude allowance like any other session. You can tell the skill loaded when Claude Code shows it using the `grade` skill, and when the opinion's first paragraph says "with grade" and a version.
 
 Codex, IBM Bob or a Claude app: see [Install](#install). In Codex, start your prompt with `$grade`: on its own, Codex loaded the skill in 21 of 39 test runs.
 
@@ -80,7 +80,7 @@ For a Claude app, download `grade.skill` from the [latest release](https://githu
 
 - **Update:** `git pull`, then the same target with `FORCE=1` (`make install FORCE=1`). Without it, an existing folder is left alone.
 - **Check:** `make installed` says for each folder whether it matches this checkout, differs, or is absent.
-- **Remove:** `make uninstall` deletes every copy whose `SKILL.md` says `name: grade`, and nothing else.
+- **Remove:** `make uninstall` deletes every copy this project installed, known by the project address in its `NOTICE`, and keeps anything else called `grade`, saying so. It never deletes the checkout itself.
 
 Your first grade works the same in every agent (see [Quick start](#quick-start)); each one names its files after itself (`claude_opinion.md`, `codex_opinion.md`).
 
@@ -156,7 +156,7 @@ Results for all ten cases, 3 runs per case and arm, each run by a fresh agent wi
 | Claude Sonnet, `make evals` | 1.1.2 | 2026-12-27 | 180 of 183 (98%) | 142 of 183 (78%) |
 | Codex gpt-6-luna, `make evals-codex` | 1.1.0 | 2026-12-26 | 161 of 183 (88%) | 108 of 183 (59%) |
 
-The 1.1.2 row joins two runs in one fresh clone: a usage limit cut the first after five cases, and the other five ran again after the reset. The cases have not been rerun on 1.1.3 or 1.1.4, which changed the worked example, one example in SKILL.md and the scripts. Some graders check the skill's own format (its file names, an Overall row that names the lens that capped it), which an agent without the skill has no reason to follow, so part of the gap is format and not judgment.
+The 1.1.2 row joins two runs in one fresh clone: a usage limit cut the first after five cases, and the other five ran again after the reset. The cases have not been rerun on any version after 1.1.2; those versions changed the worked example, one example in SKILL.md, the report script and the installer. Some graders check the skill's own format (its file names, an Overall row that names the lens that capped it), which an agent without the skill has no reason to follow, so part of the gap is format and not judgment.
 
 Each round has found something, and each find is a rule now: an agent that rewrote an earlier verdict and said it had left it alone, a test whose service was a stub, and an agent that ran an upload script with `curl` stubbed out instead of asking first. The rounds, the misses and the costs are in [`docs/evals.md`](docs/evals.md).
 

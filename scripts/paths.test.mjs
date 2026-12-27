@@ -130,3 +130,34 @@ test('the Codex harness reads its queries from a path with a space', () => {
   assert.match(r.stdout, /written to/);
   fs.rmSync(base, { recursive: true, force: true });
 });
+
+test('install and uninstall leave another author\'s skill called grade alone', () => {
+  const base = tmp();
+  const repo = repoCopy(base);
+  const home = path.join(base, 'home');
+  const theirs = path.join(home, '.claude', 'skills', 'grade');
+  fs.mkdirSync(theirs, { recursive: true });
+  fs.writeFileSync(path.join(theirs, 'SKILL.md'), '---\nname: grade\ndescription: a teacher marks essays\n---\n');
+  fs.writeFileSync(path.join(theirs, 'rubric.md'), 'mine');
+  const env = { ...process.env, HOME: home };
+  const un = run('make', ['--no-print-directory', '-C', repo, 'uninstall'], { env });
+  assert.match(un.stdout, /kept .*not a copy of this skill/);
+  const inst = run('make', ['--no-print-directory', '-C', repo, 'install', 'FORCE=1'], { env });
+  assert.notEqual(inst.status, 0);
+  assert.match(inst.stdout, /refusing: .*not a copy of this skill/);
+  assert.equal(fs.readFileSync(path.join(theirs, 'rubric.md'), 'utf8'), 'mine');
+  fs.rmSync(base, { recursive: true, force: true });
+});
+
+test('uninstall refuses a destination that holds the checkout', () => {
+  const base = tmp();
+  const home = path.join(base, 'home');
+  const dest = path.join(home, '.claude', 'skills', 'grade');
+  fs.mkdirSync(dest, { recursive: true });
+  for (const f of ['SKILL.md', 'NOTICE']) fs.copyFileSync(path.join(ROOT, 'skills', 'grade', f), path.join(dest, f));
+  const repo = repoCopy(dest, 'work');
+  const r = run('make', ['--no-print-directory', '-C', repo, 'uninstall'], { env: { ...process.env, HOME: home } });
+  assert.match(r.stdout, /refusing: .*holds this checkout/);
+  assert.ok(fs.existsSync(path.join(repo, 'Makefile')), 'uninstall deleted the checkout');
+  fs.rmSync(base, { recursive: true, force: true });
+});
