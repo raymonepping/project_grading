@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased (repo only; the package is unchanged)
+
+- README: the Quick start says what the first run is like (permission prompts, one and a half to two minutes on a small project, it uses your allowance, how to tell the skill loaded); the trigger results carry their date and version; "What you get" counts its files right; `version-check` names `VERSION`. Found by a grade of the README by a fresh agent with grade 1.1.4 (B+ for a stranger).
+
 ## 1.1.4 (2026-12-27)
 
 Found by a second independent grade (B+ for the maker, C for the public: one data-loss bug capped it). Every fix has a regression test in `make test` that fails on the old code.

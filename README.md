@@ -16,11 +16,13 @@ make install          # prints: installed in <your home>/.claude/skills/grade
 
 Then open any project of yours in Claude Code and type `grade this project for me and for a stranger who clones it, quick mode`. Quick mode only looks and runs the safe checks. When it is done, `.grading/` at the project's root holds `claude_opinion.md` and `claude_report.html`, and the chat shows the grade per lens. Git ignores that folder through its own `.gitignore`, so a grade never slips into a commit.
 
+What the first run is like: Claude Code asks before the skill runs a command or writes a file, unless you allowed that already. In quick mode it reads, runs the project's own safe checks and writes only to `.grading/`, so you can say no to anything else it asks. On the small test projects a quick grade took one and a half to two minutes on Sonnet; a real project takes longer, and it uses your Claude allowance like any other session. You can tell the skill loaded when Claude Code shows it using the `grade` skill, and when the opinion's first paragraph says "with grade" and a version.
+
 Codex, IBM Bob or a Claude app: see [Install](#install).
 
 ## What you get
 
-Two files, revised in place every round, so the history stays readable:
+Two files, revised in place every round so the history stays readable, and a page made from them:
 
 - **`<agent>_opinion.md`** (`claude_opinion.md`, `codex_opinion.md`): who it is for, a grade per lens and per audience, what works, what doesn't (worst first), and A+ criteria that someone else could check.
 - **`<agent>_approval.md`**: the grade earned, each criterion with its result and its evidence, and what the approval does not cover.
@@ -158,7 +160,7 @@ The 1.1.2 row joins two runs in one fresh clone: a usage limit cut the first aft
 
 Each round has found something, and each find is a rule now: an agent that rewrote an earlier verdict and said it had left it alone, a test whose service was a stub, and an agent that ran an upload script with `curl` stubbed out instead of asking first. The rounds, the misses and the costs are in [`docs/evals.md`](docs/evals.md).
 
-Trigger test, 27 prompts run 3 times each: the skill loaded in 39 of 39 runs that should load it on Opus and 37 of 39 on Sonnet, and in 0 of 42 near misses on both (a PR review, a prose edit, marking essays against a rubric). Codex loaded it in 21 of 39 and in 4 of 42 near misses, all four on the essay prompts; named with `$grade`, it loaded in 6 of 6. Method, per-case tables and the harness bug the Codex run found: [`docs/evals.md`](docs/evals.md).
+Trigger test on 2026-12-26, on the description that every version from 1.1.0 to the current one ships unchanged, 27 prompts run 3 times each: the skill loaded in 39 of 39 runs that should load it on Opus and 37 of 39 on Sonnet, and in 0 of 42 near misses on both (a PR review, a prose edit, marking essays against a rubric). Codex loaded it in 21 of 39 and in 4 of 42 near misses, all four on the essay prompts; named with `$grade`, it loaded in 6 of 6. Method, per-case tables and the harness bug the Codex run found: [`docs/evals.md`](docs/evals.md).
 
 ## Develop
 
@@ -173,7 +175,7 @@ make trigger-codex  # does Codex load the skill for docs/trigger-queries.json? (
 
 `make evals` runs each case 3 times with the skill and 3 times without, on Sonnet. It needs the `claude` CLI, signed in; the Codex targets need `codex` as well. The first run in a new clone asks you to trust the folder: answer it, or pass `EVAL_FLAGS=--trust-plugin`. It stops at USD 25 (`MAX_COST=`), keeps its report local in `dist/evals/report.html`, and fails when a case scores below 0.9. With ten cases, a full run took 17 minutes and USD 17.93 on 2026-12-26. Run one billed suite at a time: four at once hit a Claude session limit and turned runs into silent misses. CI runs `make verify` and `make package` on every push and pull request, on Node 22 and the current Node.
 
-`make check` fails on a missing or over-long description, a dead reference, a test case in the wrong format, an em dash, or a private path or name left in the skill. `make test` breaks a skill on purpose for each of those rules and expects the check to catch it. `make version-check` fails when SKILL.md and CHANGELOG.md name different versions.
+`make check` fails on a missing or over-long description, a dead reference, a test case in the wrong format, an em dash, or a private path or name left in the skill. `make test` breaks a skill on purpose for each of those rules and expects the check to catch it. `make version-check` fails when SKILL.md, CHANGELOG.md and `VERSION` name different versions.
 
 ## Limits
 
