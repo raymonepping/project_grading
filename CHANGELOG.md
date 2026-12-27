@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased (repo only; the package is unchanged)
+
+- Docs: the Claude-app check is done. `grade.skill` uploads, loads on a should-load prompt and stays out on a near miss (`docs/evals.md`, "Claude app").
+
 ## 1.1.3 (2026-12-27)
 
 - The worked example in `references/example-run.md` is fictional now (a shop's monthly sales report). It was a real project of the maker's with the names taken out, still recognisable. The audience example in SKILL.md no longer quotes the maker's own words.

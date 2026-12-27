@@ -154,11 +154,12 @@ A round 4 ran alongside three other suites and hit a Claude usage limit partway 
 
 ## Claude app
 
-`grade.skill` from release `v1.1.2`, uploaded by the maker to a Claude app on 2026-12-27.
+`grade.skill` from release `v1.1.2`, uploaded by the maker to a Claude app on 2026-12-27. One app, by hand, one run per prompt.
 
 - A first upload was refused: "Zip must contain exactly one SKILL.md file. Currently there are 2." That file was a Finder zip of `skills/grade/`, test cases included, and one test case holds a small skill of its own. The release's `grade.skill` (one `SKILL.md`, no test cases) was accepted. The README now says to upload `grade.skill` itself.
 - Should load, "grade the README of this project before I make the repo public, does it actually get a new person running?": the skill loaded before anything else ("I'll load the grading skill first"). It cloned the repo, ran the install, check, package and remove targets in an empty home folder, and wrote `.grading/claude_opinion.md` and `claude_report.html`, with one audience (External) and a grade per lens.
-- Near miss, "review the diff in my current branch for bugs before I open the PR": not run yet.
+- Near miss, "review the diff in my current branch for bugs before I open the PR", in a new chat: the skill did not load. The answer asked for the repository and branch, wrote no grade and created no `.grading/`.
+- Named with `/grade` and a README attached ("my new project to see if it's ready"): it loaded, said it would grade in quick mode and change nothing, and fetched the public repository to test the README's claims instead of trusting them.
 
 ## Test cases on Codex
 

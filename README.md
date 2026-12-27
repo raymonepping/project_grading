@@ -70,7 +70,7 @@ make install          # Claude Code: copies skills/grade to ~/.claude/skills/gra
 | Claude Code | `make install` | `~/.claude/skills/grade` | `make evals`, trigger test |
 | Codex | `make install-codex` | `~/.agents/skills/grade` | `make evals-codex`, `make trigger-codex` |
 | IBM Bob | `make install-bob` | `~/.bob/skills/grade` | by hand only: Bob has no headless mode to script |
-| Claude apps | upload `grade.skill` | your skills settings | by hand only |
+| Claude apps | upload `grade.skill` | your skills settings | by hand: loads on a should-load prompt, stays out on a near miss |
 
 Codex loads the skill on its own less often than Claude does (see [Proof it works](#proof-it-works)). To be sure, name it: start the request with `$grade` or "use the grade skill". That loaded it in 6 of 6 runs.
 
