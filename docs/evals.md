@@ -6,6 +6,18 @@ Everything here was measured from 2026-12-25 to 2026-12-27 on one Mac, by runs s
 
 Thirteen cases in `skills/grade/evals/` (ten until 1.1.9, eleven until 1.1.11), each with its own synthetic subject in `files/` and four to nine graded statements in `graders/`. `make evals` runs them through Claude Code's `claude plugin eval`: Sonnet, 3 runs per case with the skill and 3 without, each in a fresh sandbox, each statement judged by Haiku with 3 votes.
 
+### Round 14: held-out description cases on 1.1.11, 2026-12-27
+
+A re-grade pointed out that the 1.1.10 rule nearly quoted the case it was written from, so 35 of 35 could not tell a better judge from a taught answer. 1.1.11 says it in general terms, and two cases it was not written from check it: `skill-description-thin` (sound steps, a description that names only an area) and `skill-description-good` (a specific description that must not be called thin). In a fresh clone of `ae37912`, one case per run, 3 runs per arm:
+
+| Case | With the skill | Without |
+| --- | --- | --- |
+| `skill-description-thin` (new) | 8 of 9 | 9 of 9 |
+| `skill-description-good` (new) | 9 of 9 | 9 of 9 |
+| `skill-quick-grade` (rule reworded) | 21 of 21 | 21 of 21 |
+
+USD 3.90, no API errors. With the skill, every run called the vague description too thin and none called the good one thin, so the rule neither echoes one case nor flags every description. The one miss is the judge's: two of three votes failed "says qpdf is needed and not stated", but that run's Portability row reads "Never says qpdf is required" and its fixes say to state it. It still put the case at 0.89, under the 0.9 line, so `make evals` exited 2. Sonnet without the skill also scored full marks on all three: these cases show the rule generalizes, not that the skill adds anything there.
+
 ### Round 13: the spread, five runs per arm on three cases, 2026-12-27
 
 Until now every version had one run of 3 per case and arm, so the 97% had no measured spread. Three cases of three kinds (a CLI, a skill draft, a stopped service), each with `--runs 5`, in a fresh clone of the `v1.1.9` tag, one case per run. Scores per run:

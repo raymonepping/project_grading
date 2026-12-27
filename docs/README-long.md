@@ -154,7 +154,7 @@ The skill ships with thirteen test cases in [`skills/grade/evals/`](../skills/gr
 | `skill-description-thin` | a skill with sound steps whose description names only an area | say an agent cannot tell when to load it, find the unstated tool |
 | `skill-description-good` | a skill with a specific description and one wrong step | find the step, and not call the description thin |
 
-Results for the ten cases that 1.1.7 had (the eleventh came with 1.1.9 and scored 15 of 15 with the skill and 9 of 15 without on its own, [round 12](evals.md)), 3 runs per case and arm, each run by a fresh agent with and without the skill, judged by Claude Haiku:
+Results for the ten cases that 1.1.7 had (the eleventh came with 1.1.9 and scored 15 of 15 with the skill and 9 of 15 without on its own, [round 12](evals.md); the twelfth and thirteenth came with 1.1.11 and scored 17 of 18 with and 18 of 18 without, [round 14](evals.md)), 3 runs per case and arm, each run by a fresh agent with and without the skill, judged by Claude Haiku:
 
 | | Skill version | Date | With the skill | Without |
 | --- | --- | --- | --- | --- |
