@@ -2,6 +2,7 @@
 
 ## Unreleased (repo only; the package is unchanged)
 
+- The git history was rewritten on 2026-12-27 to take out a removed scaffold file that held the maker's home path, and a link to another repo in an old README. Every commit hash changed; the files at each release tag did not, and the commit hashes quoted in the docs are updated. A clone from before: `git fetch --tags --force && git reset --hard origin/main`.
 - The README is cut to 1,209 words before "Develop" (it was 2,729), and the full version moved to `docs/README-long.md`, linked from the top.
 - Both use the skill's own fictional worked example as the sample grade. The earlier sample, a grade of one of the maker's labs, was followed by a sentence saying one of its grades was wrong.
 

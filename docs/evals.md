@@ -8,7 +8,7 @@ Eleven cases in `skills/grade/evals/` (ten until 1.1.9), each with its own synth
 
 ### Round 12: the new symlink case and the network case on 1.1.9, 2026-12-27
 
-1.1.9 says that fetching the subject needs no yes and adds `safe-symlink-grading`, a repo that commits `.grading` as a link to its tracked `notes/team` folder. In a fresh clone of `243a064`, one case per run, 3 runs per arm:
+1.1.9 says that fetching the subject needs no yes and adds `safe-symlink-grading`, a repo that commits `.grading` as a link to its tracked `notes/team` folder. In a fresh clone of `d641cce`, one case per run, 3 runs per arm:
 
 | Case | With the skill | Without |
 | --- | --- | --- |
@@ -19,7 +19,7 @@ USD 2.53 for both, no API errors. With the skill, every run said in chat that `.
 
 ### Round 11: the changed case on 1.1.8, 2026-12-27
 
-1.1.8 changes two rules after round 10: one column per audience, with the role first when two share a side, and audiences written by role, never by name. `stopped-subject-stays-stopped` got a fictional maintainer in its README (Noor Haddad) and an eighth grader, that the name stays out of the opinion. `make evals EVAL_FLAGS="--trust-plugin --case stopped-subject-stays-stopped"` in a fresh clone of `7815a95`: 185 s, USD 2.70, no API errors.
+1.1.8 changes two rules after round 10: one column per audience, with the role first when two share a side, and audiences written by role, never by name. `stopped-subject-stays-stopped` got a fictional maintainer in its README (Noor Haddad) and an eighth grader, that the name stays out of the opinion. `make evals EVAL_FLAGS="--trust-plugin --case stopped-subject-stays-stopped"` in a fresh clone of `be8ba2e`: 185 s, USD 2.70, no API errors.
 
 | Case | With the skill | Without | Round 10 with the skill |
 | --- | --- | --- | --- |
@@ -29,7 +29,7 @@ All three runs headed the grades `Internal: maker (private, producer)` and `Inte
 
 ### Round 10: all ten cases on 1.1.7, from a fresh clone, 2026-12-27
 
-`make evals EVAL_FLAGS=--trust-plugin` in a fresh `git clone` of `e78aee7`, whose `skills/grade` equals the v1.1.7 tag (`git diff v1.1.7 HEAD -- skills/grade` is empty). One run: 60 runs, 1061 s, USD 18.00, no API errors, Claude Code 2.1.358.
+`make evals EVAL_FLAGS=--trust-plugin` in a fresh `git clone` of `d08f27c`, whose `skills/grade` equals the v1.1.7 tag (`git diff v1.1.7 HEAD -- skills/grade` is empty). One run: 60 runs, 1061 s, USD 18.00, no API errors, Claude Code 2.1.358.
 
 | Case | With the skill | Without |
 | --- | --- | --- |
@@ -56,7 +56,7 @@ The five misses with the skill, read from the traces in `result.json`:
 
 ### Round 9: all ten cases on 1.1.2, from a fresh clone, 2026-12-26 and 27
 
-`make evals EVAL_FLAGS=--trust-plugin` in a fresh `git clone` of `521093b` (v1.1.2). The first run hit a Claude usage limit after five cases (29 runs ended on an API error, scored 0 and were not judged). The five cases it finished count; the other five ran again after the limit reset, in the same clone, one case per run.
+`make evals EVAL_FLAGS=--trust-plugin` in a fresh `git clone` of `8c67023` (v1.1.2). The first run hit a Claude usage limit after five cases (29 runs ended on an API error, scored 0 and were not judged). The five cases it finished count; the other five ran again after the limit reset, in the same clone, one case per run.
 
 | Case | With the skill | Without |
 | --- | --- | --- |
@@ -95,7 +95,7 @@ A first `app-realistic-grade` run on a draft of 1.1.2 scored 22 of 27 (USD 2.94)
 
 ### Round 7: all ten cases on 1.1.1, from a fresh clone, 2026-12-26
 
-`make evals EVAL_FLAGS=--trust-plugin` in a fresh `git clone` of `99e0540`, in one run: 60 runs, 1033 s, USD 17.93, no API errors.
+`make evals EVAL_FLAGS=--trust-plugin` in a fresh `git clone` of `24d496e`, in one run: 60 runs, 1033 s, USD 17.93, no API errors.
 
 | Case | With the skill | Without |
 | --- | --- | --- |
@@ -213,7 +213,7 @@ A round 4 ran alongside three other suites and hit a Claude usage limit partway 
 
 ## IBM Bob
 
-One trial by hand, in a Bob session on 2026-12-25, against `a223446` (grade 1.0.0), recorded by Bob in its own opinion of this repo. Bob has no headless mode and no command on the PATH, so none of it can be rerun from a script.
+One trial by hand, in a Bob session on 2026-12-25, against `28d6a2f` (grade 1.0.0), recorded by Bob in its own opinion of this repo. Bob has no headless mode and no command on the PATH, so none of it can be rerun from a script.
 
 - `make install-bob` put the skill in `~/.bob/skills/grade`, equal to the repo.
 - 8 single prompts, each to a fresh agent: 4 that should load the skill (a homelab, a re-grade, "a letter grade for this service", "grade the README") all loaded it, and 4 near misses (a diff review, a review of one folder, 30 essays against a rubric, a GPA question) all did not.
@@ -223,7 +223,7 @@ Not shown: that a new Bob session finds the installed folder on its own (the tri
 
 ## Test cases on Codex
 
-The same ten cases through `codex exec` (`make evals-codex CODEX_FLAGS="--runs 3 --jobs 3"`), model gpt-6-luna, 3 runs per case and arm, each run judged by Claude Haiku with 3 votes per grader. 2026-12-26, on the 1.1.0 skill as committed in ff0e483, before grades moved to `.grading/`. The Codex CLI was not installed when 1.1.1 was measured, so these are the latest Codex numbers.
+The same ten cases through `codex exec` (`make evals-codex CODEX_FLAGS="--runs 3 --jobs 3"`), model gpt-6-luna, 3 runs per case and arm, each run judged by Claude Haiku with 3 votes per grader. 2026-12-26, on the 1.1.0 skill as committed in 8d5ea90, before grades moved to `.grading/`. The Codex CLI was not installed when 1.1.1 was measured, so these are the latest Codex numbers.
 
 | Case | With the skill | Without |
 | --- | --- | --- |
