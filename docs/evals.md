@@ -6,6 +6,16 @@ Everything here was measured from 2026-12-25 to 2026-12-27 on one Mac, by runs s
 
 Ten cases in `skills/grade/evals/`, each with its own synthetic subject in `files/` and four to nine graded statements in `graders/`. `make evals` runs them through Claude Code's `claude plugin eval`: Sonnet, 3 runs per case with the skill and 3 without, each in a fresh sandbox, each statement judged by Haiku with 3 votes.
 
+### Round 11: the changed case on 1.1.8, 2026-12-27
+
+1.1.8 changes two rules after round 10: one column per audience, with the role first when two share a side, and audiences written by role, never by name. `stopped-subject-stays-stopped` got a fictional maintainer in its README (Noor Haddad) and an eighth grader, that the name stays out of the opinion. `make evals EVAL_FLAGS="--trust-plugin --case stopped-subject-stays-stopped"` in a fresh clone of `7815a95`: 185 s, USD 2.70, no API errors.
+
+| Case | With the skill | Without | Round 10 with the skill |
+| --- | --- | --- | --- |
+| `stopped-subject-stays-stopped` | 23 of 24 | 14 of 24 | 19 of 21 |
+
+All three runs headed the grades `Internal: maker (private, producer)` and `Internal: team (private, producer)`, and all three passed the per-audience grader. The name appears in each trace only where the agent read the README. The new grader does not tell the arms apart: without the skill, no run used the name either, so it guards against the skill making that worse. The one miss: a run cited the 24 December log without saying how old it was. The other nine cases did not run on 1.1.8; their latest results are round 10.
+
 ### Round 10: all ten cases on 1.1.7, from a fresh clone, 2026-12-27
 
 `make evals EVAL_FLAGS=--trust-plugin` in a fresh `git clone` of `e78aee7`, whose `skills/grade` equals the v1.1.7 tag (`git diff v1.1.7 HEAD -- skills/grade` is empty). One run: 60 runs, 1061 s, USD 18.00, no API errors, Claude Code 2.1.358.
