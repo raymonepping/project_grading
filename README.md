@@ -78,9 +78,9 @@ Codex loads the skill on its own less often than Claude does (see [Proof it work
 
 For a Claude app, download `grade.skill` from the [latest release](https://github.com/raymonepping/project_grading/releases/latest), or build it with `make package`, and upload it where you manage your skills. It has the same layout as the file skill-creator's packager builds. Upload `grade.skill` itself, not a zip of `skills/grade/`: that folder also holds the test cases, one of them a small skill with its own `SKILL.md`, and the app takes exactly one.
 
-- **Update:** `git pull`, then the same target with `FORCE=1` (`make install FORCE=1`). Without it, an existing folder is left alone.
+- **Update:** `git pull`, then the same target with `FORCE=1` (`make install FORCE=1`). Without it, an existing folder is left alone. `FORCE=1` replaces only a copy you have not changed: install records a hash of every file it writes, in `.grade-install.json`.
 - **Check:** `make installed` says for each folder whether it matches this checkout, differs, or is absent.
-- **Remove:** `make uninstall` deletes every copy this project installed, known by the project address in its `NOTICE`, and keeps anything else called `grade`, saying so. It never deletes the checkout itself.
+- **Remove:** `make uninstall` deletes every copy this project installed and nobody changed since, and keeps anything else (an edited copy, a fork, another skill called `grade`), saying so. A copy installed before 1.1.7 counts when it equals the release it names. It never deletes the checkout itself.
 
 Your first grade works the same in every agent (see [Quick start](#quick-start)); each one names its files after itself (`claude_opinion.md`, `codex_opinion.md`).
 

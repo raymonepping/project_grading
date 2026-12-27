@@ -5,8 +5,8 @@ CLAUDE_DEST ?= $(HOME)/.claude/skills/grade
 CODEX_DEST  ?= $(HOME)/.agents/skills/grade
 BOB_DEST    ?= $(HOME)/.bob/skills/grade
 DEST        ?= $(CLAUDE_DEST)
-# A folder is a copy of this skill only when its NOTICE carries this project's address; a name: line proves nothing.
-PROJECT_ID  := github.com/raymonepping/project_grading
+# install records a hash of every file it writes; install FORCE=1 and uninstall delete a copy only while it
+# still matches that record (scripts/install-manifest.mjs). A name, a path or a NOTICE proves nothing.
 
 # make evals: the model the published results used, a hard cost cap, the pass line
 # (each case's score averaged over its runs; one stray miss in 3 runs still passes), parallel runs
@@ -47,8 +47,9 @@ install: check ## Install for Claude Code in ~/.claude/skills/grade (FORCE=1 rep
 	@case "$$(basename "$(DEST)")" in grade) ;; *) echo "refusing: DEST must end in /grade, got $(DEST)"; exit 1;; esac
 	@node scripts/dest-check.mjs "$(DEST)"
 	@if [ -e "$(DEST)" ] && [ "$(FORCE)" != 1 ]; then echo "$(DEST) exists; run make install FORCE=1 to replace it"; exit 1; fi
-	@if [ -e "$(DEST)" ] && ! grep -qsF '$(PROJECT_ID)' "$(DEST)/NOTICE"; then echo "refusing: $(DEST) is not a copy of this skill (no NOTICE naming $(PROJECT_ID)); move it away yourself"; exit 1; fi
+	@if [ -e "$(DEST)" ] && ! node scripts/install-manifest.mjs check "$(DEST)"; then echo "refusing: not an unchanged copy this project installed; move it away yourself"; exit 1; fi
 	@rm -rf "$(DEST)" && mkdir -p "$$(dirname "$(DEST)")" && cp -R "$(SKILL)" "$(DEST)" && rm -rf "$(DEST)/evals"
+	@node scripts/install-manifest.mjs write "$(DEST)"
 	@echo "installed in $(DEST)"
 
 install-codex: ## Install for Codex in ~/.agents/skills/grade (FORCE=1 replaces)
@@ -57,15 +58,16 @@ install-codex: ## Install for Codex in ~/.agents/skills/grade (FORCE=1 replaces)
 install-bob: ## Install for IBM Bob in ~/.bob/skills/grade (FORCE=1 replaces)
 	@$(MAKE) --no-print-directory install DEST="$(BOB_DEST)"
 
-uninstall: ## Remove every installed copy of this skill (only folders whose NOTICE names this project)
+uninstall: ## Remove every copy this project installed and nobody changed since (anything else is kept, and named)
 	@for d in "$(CLAUDE_DEST)" "$(CODEX_DEST)" "$(BOB_DEST)"; do \
-	  if [ -e "$$d" ] && ! grep -qsF '$(PROJECT_ID)' "$$d/NOTICE"; then echo "kept    $$d: not a copy of this skill (no NOTICE naming $(PROJECT_ID))"; continue; fi; \
-	  if [ -e "$$d" ] && node scripts/dest-check.mjs "$$d"; then rm -rf "$$d" && echo "removed $$d"; fi; done
+	  [ -e "$$d" ] || continue; \
+	  if ! node scripts/install-manifest.mjs check "$$d"; then echo "kept    $$d: not an unchanged copy this project installed"; continue; fi; \
+	  if node scripts/dest-check.mjs "$$d"; then rm -rf "$$d" && echo "removed $$d"; fi; done
 
 installed: ## Show each install location: same as the source, different, or absent
 	@for d in "$(CLAUDE_DEST)" "$(CODEX_DEST)" "$(BOB_DEST)"; do \
 	  if [ ! -e "$$d" ]; then echo "absent     $$d"; \
-	  elif diff -rq --exclude=evals --exclude=.DS_Store "$(SKILL)" "$$d" >/dev/null; then echo "same       $$d"; \
+	  elif diff -rq --exclude=evals --exclude=.DS_Store --exclude=.grade-install.json "$(SKILL)" "$$d" >/dev/null; then echo "same       $$d"; \
 	  else echo "DIFFERENT  $$d (make install FORCE=1, or install-codex / install-bob)"; fi; done
 
 evals: ## Run the test cases with and without the skill (real, billed; MAX_COST=25 USD cap, report in dist/evals/)

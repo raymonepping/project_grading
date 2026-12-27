@@ -96,7 +96,7 @@ The grade moves only on evidence from the current round. Never raise it for effo
 ```markdown
 # <Agent>'s opinion on <subject>
 
-<What it is, in one line.> Graded for <audience 1> and <audience 2>. First written <date> against <commit, version or the state checked>, by <agent and model> with grade 1.1.6. Each revision updates the status, the grades and the "Where it stands" line; the opinion text from "The short version" on stays as written, so you can check me against it.
+<What it is, in one line.> Graded for <audience 1> and <audience 2>. First written <date> against <commit, version or the state checked>, by <agent and model> with grade 1.1.7. Each revision updates the status, the grades and the "Where it stands" line; the opinion text from "The short version" on stays as written, so you can check me against it.
 
 ## Status
 <date of this revision; one row per issue: # | Lens | Issue | State (open / fixed: how / decided by <user>: what) | Where>
@@ -140,7 +140,7 @@ Out of reach: <what only the user, a customer or time can provide>. The A+ cover
 ## Where the files go
 
 - **One folder, the same everywhere: `.grading/`** at the subject's root (the repo's top folder, or the folder being graded). Every grader writes there, so anyone who opens the subject finds its grades in one place, whatever agent made them. Never commit these files unless the user asks.
-- **Keep them private, and still write them.** An opinion lists weak spots, so it must not slip into a commit; and a grade that exists only in chat can't be re-graded. Put a `.gitignore` holding one line, `*`, inside `.grading/`. Git then ignores the folder and that file too, so nothing shows up in `git status` and nothing in `.git` changes. Check with `git check-ignore -q .grading/<agent>_opinion.md`. If git already tracks files in `.grading/`, say so in chat and ask where to write.
+- **Keep them private, and still write them.** An opinion lists weak spots, so it must not slip into a commit; and a grade that exists only in chat can't be re-graded. Put a `.gitignore` holding one line, `*`, inside `.grading/`. Git then ignores the folder and that file too, so nothing shows up in `git status` and nothing in `.git` changes. Check with `git check-ignore -q .grading/<agent>_opinion.md`. If git already tracks files in `.grading/`, say so in chat and ask where to write. If `.grading/` or a file in it is a symlink, write nothing through it: a link planted in the subject can point at any file on this machine. Say so in chat and ask where to write.
 - **A subject that is no folder** (a home network, a cluster seen from outside): `~/.grading/<subject>/`, unless the user names a folder.
 - **A record from before this rule** (an opinion in `docs/review/`, `notes/` or `article/`): a re-grade moves your own pair into `.grading/`, if git doesn't track it, and continues it there; say in the Revisions entry where it came from. A tracked one stays where it is.
 - **Name the files after yourself.** `<agent>` is your own name in lowercase (`claude_opinion.md`, `codex_opinion.md`), so several graders can sit side by side on one subject. One lens asked for: `<agent>_opinion_<lens>.md` and `<agent>_approval_<lens>.md`. Otherwise one pair of files.
@@ -166,7 +166,7 @@ Update the opinion's status table as each criterion closes.
 ```markdown
 # <Agent>'s approval of <subject>
 
-Written <date>, against <commit, version or state>, by <agent and model> with grade 1.1.6. It follows `<agent>_opinion.md`. Graded for <audiences>. <If you made the changes yourself: "I made these changes myself, so this is a self-review: read the evidence column, not the verdict.">
+Written <date>, against <commit, version or state>, by <agent and model> with grade 1.1.7. It follows `<agent>_opinion.md`. Graded for <audiences>. <If you made the changes yourself: "I made these changes myself, so this is a self-review: read the evidence column, not the verdict.">
 
 ## Grade
 **<overall grade>** (was <previous> on <date>). <one paragraph: why this grade and not the next one up>

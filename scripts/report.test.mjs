@@ -104,3 +104,37 @@ test('an approval that disagrees with the opinion is shown, not hidden', () => {
   assert.match(html, /class="clash">The opinion says Me B, Team C; the approval says Me A\+, Team A\+/);
   assert.doesNotMatch(render({ agent: 'claude', opinion, approval: opinion }), /class="clash"/);
 });
+
+test('a planted symlink in the grade folder is replaced, never written through', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'grade-report-'));
+  const victim = path.join(dir, 'zshrc');
+  fs.writeFileSync(victim, 'export KEEP=1\n');
+  const grading = path.join(dir, '.grading');
+  fs.mkdirSync(grading);
+  fs.writeFileSync(path.join(grading, 'claude_opinion.md'), opinion);
+  fs.symlinkSync(victim, path.join(grading, 'claude_report.html'));
+  const r = spawnSync(process.execPath, ['skills/grade/scripts/report.mjs', grading], { encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(fs.readFileSync(victim, 'utf8'), 'export KEEP=1\n');
+  assert.ok(!fs.lstatSync(path.join(grading, 'claude_report.html')).isSymbolicLink());
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
+test('a symlinked grade folder or opinion is refused', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'grade-report-'));
+  const real = path.join(dir, 'elsewhere');
+  fs.mkdirSync(real);
+  fs.writeFileSync(path.join(real, 'claude_opinion.md'), opinion);
+  fs.symlinkSync(real, path.join(dir, '.grading'));
+  const folder = spawnSync(process.execPath, ['skills/grade/scripts/report.mjs', path.join(dir, '.grading')], { encoding: 'utf8' });
+  assert.equal(folder.status, 1);
+  assert.match(folder.stderr, /is a symlink/);
+  const own = path.join(dir, 'own');
+  fs.mkdirSync(own);
+  fs.symlinkSync(path.join(real, 'claude_opinion.md'), path.join(own, 'claude_opinion.md'));
+  const input = spawnSync(process.execPath, ['skills/grade/scripts/report.mjs', own], { encoding: 'utf8' });
+  assert.equal(input.status, 1);
+  assert.ok(!fs.existsSync(path.join(own, 'claude_report.html')));
+  assert.ok(!fs.existsSync(path.join(real, 'claude_report.html')));
+  fs.rmSync(dir, { recursive: true, force: true });
+});

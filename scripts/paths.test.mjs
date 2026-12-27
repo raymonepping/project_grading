@@ -141,10 +141,10 @@ test('install and uninstall leave another author\'s skill called grade alone', (
   fs.writeFileSync(path.join(theirs, 'rubric.md'), 'mine');
   const env = { ...process.env, HOME: home };
   const un = run('make', ['--no-print-directory', '-C', repo, 'uninstall'], { env });
-  assert.match(un.stdout, /kept .*not a copy of this skill/);
+  assert.match(un.stdout, /kept .*not an unchanged copy this project installed/);
   const inst = run('make', ['--no-print-directory', '-C', repo, 'install', 'FORCE=1'], { env });
   assert.notEqual(inst.status, 0);
-  assert.match(inst.stdout, /refusing: .*not a copy of this skill/);
+  assert.match(inst.stdout, /refusing: not an unchanged copy this project installed/);
   assert.equal(fs.readFileSync(path.join(theirs, 'rubric.md'), 'utf8'), 'mine');
   fs.rmSync(base, { recursive: true, force: true });
 });
@@ -157,7 +157,57 @@ test('uninstall refuses a destination that holds the checkout', () => {
   for (const f of ['SKILL.md', 'NOTICE']) fs.copyFileSync(path.join(ROOT, 'skills', 'grade', f), path.join(dest, f));
   const repo = repoCopy(dest, 'work');
   const r = run('make', ['--no-print-directory', '-C', repo, 'uninstall'], { env: { ...process.env, HOME: home } });
-  assert.match(r.stdout, /refusing: .*holds this checkout/);
-  assert.ok(fs.existsSync(path.join(repo, 'Makefile')), 'uninstall deleted the checkout');
+  assert.ok(fs.existsSync(path.join(repo, 'Makefile')), `uninstall deleted the checkout: ${r.stdout}`);
+  const guard = run(process.execPath, [path.join(repo, 'scripts', 'dest-check.mjs'), dest]);
+  assert.equal(guard.status, 1);
+  assert.match(guard.stdout, /refusing: .*holds this checkout/);
+  fs.rmSync(base, { recursive: true, force: true });
+});
+
+test('uninstall and install FORCE=1 keep an edited copy and a fork; an unchanged install goes', () => {
+  const base = tmp();
+  const repo = repoCopy(base);
+  const home = path.join(base, 'home');
+  const env = { ...process.env, HOME: home };
+  const make = (...a) => run('make', ['--no-print-directory', '-C', repo, ...a], { env });
+  assert.equal(make('install', 'install-codex', 'install-bob').status, 0);
+  const claude = path.join(home, '.claude', 'skills', 'grade');
+  const codex = path.join(home, '.agents', 'skills', 'grade');
+  fs.appendFileSync(path.join(claude, 'SKILL.md'), '\nmy own rule\n'); // an edited copy
+  fs.writeFileSync(path.join(codex, 'notes.md'), 'mine');                 // a copy with an added file
+  const bob = path.join(home, '.bob', 'skills', 'grade');
+  fs.rmSync(bob, { recursive: true });
+  fs.cpSync(path.join(repo, 'skills', 'grade'), bob, { recursive: true }); // a fork: same files, NOTICE kept, never installed
+  fs.appendFileSync(path.join(bob, 'SKILL.md'), '\nforked\n');
+  const inst = make('install', 'FORCE=1');
+  assert.notEqual(inst.status, 0);
+  assert.match(inst.stdout, /SKILL\.md was changed/);
+  const un = make('uninstall');
+  assert.equal(un.stdout.match(/^kept /gm)?.length, 3, un.stdout);
+  assert.match(fs.readFileSync(path.join(claude, 'SKILL.md'), 'utf8'), /my own rule/);
+  assert.equal(fs.readFileSync(path.join(codex, 'notes.md'), 'utf8'), 'mine');
+  assert.match(fs.readFileSync(path.join(bob, 'SKILL.md'), 'utf8'), /forked/);
+  fs.rmSync(codex, { recursive: true });
+  assert.equal(make('install-codex').status, 0);
+  assert.match(make('uninstall').stdout, /removed .*\.agents\/skills\/grade/);
+  assert.ok(!fs.existsSync(codex));
+  fs.rmSync(base, { recursive: true, force: true });
+});
+
+test('a copy from before the install record counts only when it equals the release it names', (t) => {
+  if (run('git', ['-C', ROOT, 'rev-parse', '-q', '--verify', 'refs/tags/v1.1.6']).status !== 0) return t.skip('no tag v1.1.6 in this checkout');
+  const base = tmp();
+  const old = path.join(base, 'grade');
+  fs.mkdirSync(old);
+  const files = run('git', ['-C', ROOT, 'ls-tree', '-r', '--name-only', 'v1.1.6', '--', 'skills/grade']).stdout.split('\n').filter((f) => f && !f.includes('/evals/'));
+  for (const f of files) {
+    const to = path.join(old, f.slice('skills/grade/'.length));
+    fs.mkdirSync(path.dirname(to), { recursive: true });
+    fs.writeFileSync(to, spawnSync('git', ['-C', ROOT, 'show', `v1.1.6:${f}`]).stdout);
+  }
+  const check = () => run(process.execPath, [path.join(ROOT, 'scripts', 'install-manifest.mjs'), 'check', old]);
+  assert.equal(check().status, 0, check().stdout);
+  fs.appendFileSync(path.join(old, 'NOTICE'), 'changed\n');
+  assert.match(check().stdout, /differs from release v1\.1\.6: NOTICE was changed/);
   fs.rmSync(base, { recursive: true, force: true });
 });

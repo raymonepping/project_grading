@@ -176,6 +176,9 @@ const isMain = () => { try { return fs.realpathSync(process.argv[1]) === fs.real
 if (isMain()) {
   const [dir, only] = process.argv.slice(2);
   if (!dir || !fs.existsSync(dir)) { console.error('usage: node report.mjs <folder> [agent]'); process.exit(2); }
+  // A graded repo may hold planted links: never read or write through one.
+  const isLink = (p) => fs.lstatSync(p).isSymbolicLink();
+  if (isLink(path.resolve(dir))) { console.error(`refusing: ${dir} is a symlink; write the grade to a real folder`); process.exit(1); }
   const files = fs.readdirSync(dir);
   const find = (name) => files.find((f) => f.toLowerCase() === name);
   // <agent>_opinion.md, or <agent>_opinion_<lens>.md for a grade of one lens; each gets its own report.
@@ -186,9 +189,14 @@ if (isMain()) {
   for (const { agent, lens } of grades) {
     const op = find(`${agent}_opinion${lens}.md`);
     const ap = find(`${agent}_approval${lens}.md`);
+    const link = [op, ap].find((f) => f && isLink(path.join(dir, f)));
+    if (link) { console.error(`refusing: ${link} is a symlink`); process.exitCode = 1; continue; }
     const html = render({ agent, lens, opinion: fs.readFileSync(path.join(dir, op), 'utf8'), approval: ap ? fs.readFileSync(path.join(dir, ap), 'utf8') : '' });
+    // Write a new file and rename it into place: a planted link at out is replaced, never followed.
     const out = path.join(dir, `${agent}_report${lens}.html`);
-    fs.writeFileSync(out, html);
+    const tmp = path.join(dir, `.${agent}_report${lens}.${process.pid}.tmp`);
+    fs.writeFileSync(tmp, html, { flag: 'wx' });
+    fs.renameSync(tmp, out);
     console.log(out);
   }
 }

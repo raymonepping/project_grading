@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.7 (2026-12-27)
+
+Found by a fifth independent grade (B+ for the maker, C for the public). Three grades in a row found a way to lose a file, each time because the code guessed what was its own. It stops guessing. Every fix has a regression test that fails on the old code.
+
+- Data loss: `make uninstall` and `make install FORCE=1` deleted a fork or an edited copy whose `NOTICE` named the project, as the licence requires a fork to keep. Install now records a SHA-256 of every file it writes (`.grade-install.json`, `scripts/install-manifest.mjs`), and both delete a copy only while it still matches that record. Anything else is kept and named. A copy from before 1.1.7 counts when it equals, byte for byte, the release it names (CI now fetches the tags to test that).
+- Security: a graded repo could make the report script overwrite a file outside it, with `.grading/claude_report.html` committed as a symlink. The script now writes a new file and renames it into place, so a link is replaced and never followed, and it refuses a symlinked folder or input file. SKILL.md tells the agent the same for the opinion and the approval.
+
 ## 1.1.6 (2026-12-27)
 
 Found by a fourth independent grade (B+ for the maker, C for the public, capped by data loss in the installer). Every fix has a regression test that fails on the old code.
