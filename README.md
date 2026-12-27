@@ -87,7 +87,7 @@ Eleven test cases in [`skills/grade/evals/`](skills/grade/evals/), each with its
 | Claude Sonnet, `make evals` | 1.1.7 | 2026-12-27 | 178 of 183 (97%) | 144 of 183 (79%) |
 | Codex gpt-6-luna, `make evals-codex` | 1.1.0 | 2026-12-26 | 161 of 183 (88%) | 108 of 183 (59%) |
 
-The 1.1.7 row covers the ten cases it had; the eleventh scored 15 of 15 with the skill and 9 of 15 without on 1.1.9. Each round has found something, and each find is now a rule. Part of the gap is format, not judgment: some graders check the skill's own file names and tables. On Claude, the skill loaded in 76 of 78 runs that should load it and 0 of 84 near misses. The cases, every round, the misses and the costs: [the long README](docs/README-long.md#proof-it-works) and [`docs/evals.md`](docs/evals.md).
+The 1.1.7 row covers the ten cases it had; the eleventh scored 15 of 15 with the skill and 9 of 15 without on 1.1.9. The spread: five runs per arm on three cases ([round 13](docs/evals.md)). With the skill, all five runs scored the same on each case: full marks on a CLI and a stopped service, and on a skill draft too once 1.1.10 fixed the lens that let the skill grade it worse than no skill. Without it, the five runs ranged by up to two of eight statements. Each round has found something, and each find is now a rule. Part of the gap is format, not judgment: some graders check the skill's own file names and tables. On Claude, the skill loaded in 76 of 78 runs that should load it and 0 of 84 near misses. The cases, every round, the misses and the costs: [the long README](docs/README-long.md#proof-it-works) and [`docs/evals.md`](docs/evals.md).
 
 ## Develop
 

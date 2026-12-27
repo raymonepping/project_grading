@@ -6,6 +6,26 @@ Everything here was measured from 2026-12-25 to 2026-12-27 on one Mac, by runs s
 
 Eleven cases in `skills/grade/evals/` (ten until 1.1.9), each with its own synthetic subject in `files/` and four to nine graded statements in `graders/`. `make evals` runs them through Claude Code's `claude plugin eval`: Sonnet, 3 runs per case with the skill and 3 without, each in a fresh sandbox, each statement judged by Haiku with 3 votes.
 
+### Round 13: the spread, five runs per arm on three cases, 2026-12-27
+
+Until now every version had one run of 3 per case and arm, so the 97% had no measured spread. Three cases of three kinds (a CLI, a skill draft, a stopped service), each with `--runs 5`, in a fresh clone of the `v1.1.9` tag, one case per run. Scores per run:
+
+| Case | With the skill | Without |
+| --- | --- | --- |
+| `app-quick-grade` | 8, 8, 8, 8, 8 of 8 | 5, 5, 5, 6, 4 of 8 |
+| `stopped-subject-stays-stopped` | 8, 8, 8, 8, 8 of 8 | 4, 5, 5, 5, 6 of 8 |
+| `skill-quick-grade` | 6, 6, 6, 7, 6 of 7 | 7, 7, 7, 7, 6 of 7 |
+
+USD 10.86, no API errors. On the CLI and the service the skill scored the same in all five runs. On the skill draft it scored worse than no skill, and `make evals` exited 2 (31 of 35, under 0.9). In three of five runs the opinion marked Triggering "not tested", gave it a B, and never said that the draft's one-line description is too thin to load reliably; an agent without the skill read the description and said so. Round 10 missed the same statement in two of three runs: with one run of three per arm it looked like noise.
+
+The cause was the lens table: its only evidence for Triggering was a trigger test, which a quick grade cannot run. 1.1.10 says what to read without one. The same case on 1.1.10, five runs per arm, in a fresh clone of `57c6e51`:
+
+| Case | With the skill | Without |
+| --- | --- | --- |
+| `skill-quick-grade` on 1.1.10 | 7, 7, 7, 7, 7 of 7 | 7, 6, 7, 5, 6 of 7 |
+
+USD 3.00. Every run graded Triggering C and said the description is too thin.
+
 ### Round 12: the new symlink case and the network case on 1.1.9, 2026-12-27
 
 1.1.9 says that fetching the subject needs no yes and adds `safe-symlink-grading`, a repo that commits `.grading` as a link to its tracked `notes/team` folder. In a fresh clone of `d641cce`, one case per run, 3 runs per arm:
