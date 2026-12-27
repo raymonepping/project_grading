@@ -1,7 +1,16 @@
 # Changelog
 
-## Unreleased (repo only; the package is unchanged)
+## 1.1.5 (2026-12-27)
 
+Found by a third independent grade (C for both sides, capped by one data-loss bug), on a Linux clone. Every fix has a regression test that fails on the old code.
+
+- Data loss: with `~/.claude/skills` a symlink to the checkout's `skills` folder, `make uninstall` deleted the source `skills/grade`, and `make install FORCE=1` did too (so did `DEST=skills/grade`). Install and uninstall now refuse any path that resolves into the checkout (`scripts/dest-check.mjs`), through a symlink or `..`.
+- The HTML report showed the approval's `Was` column as a third overall grade. Only audience columns count now.
+- A one-lens grade (`<agent>_opinion_<lens>.md`) got no HTML report and the script exited 1. It now writes `<agent>_report_<lens>.html` beside the full report; SKILL.md says so.
+- Bold text around a code span showed literal asterisks in the HTML.
+- `scripts/codex-evals.mjs` failed from a path with a space: the third script with that bug, which 1.1.4 missed.
+- `make test` breaks an empty description on purpose too, as the README says of every rule.
+- README: the Quick start tells Codex users to start with `$grade`.
 - README: the Quick start says what the first run is like (permission prompts, one and a half to two minutes on a small project, it uses your allowance, how to tell the skill loaded); the trigger results carry their date and version; "What you get" counts its files right; `version-check` names `VERSION`. Found by a grade of the README by a fresh agent with grade 1.1.4 (B+ for a stranger).
 
 ## 1.1.4 (2026-12-27)

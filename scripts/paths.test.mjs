@@ -94,3 +94,39 @@ test('make install refuses a folder that is not a copy of this skill, even with 
   assert.equal(fs.readFileSync(path.join(theirs, 'notes.txt'), 'utf8'), 'mine');
   fs.rmSync(base, { recursive: true, force: true });
 });
+
+// A copy of the repo, so a guard that fails deletes a copy, never this checkout.
+function repoCopy(base, name = 'repo') {
+  const repo = path.join(base, name);
+  for (const f of ['Makefile', 'VERSION', 'CHANGELOG.md', 'scripts', 'skills', 'docs']) fs.cpSync(path.join(ROOT, f), path.join(repo, f), { recursive: true });
+  return repo;
+}
+
+test('install and uninstall never delete the checkout, through a symlink or a direct DEST', () => {
+  const base = tmp();
+  const repo = repoCopy(base);
+  const home = path.join(base, 'home');
+  fs.mkdirSync(path.join(home, '.claude'), { recursive: true });
+  fs.symlinkSync(path.join(repo, 'skills'), path.join(home, '.claude', 'skills'));
+  const env = { ...process.env, HOME: home };
+  const source = path.join(repo, 'skills', 'grade', 'SKILL.md');
+  const un = run('make', ['--no-print-directory', '-C', repo, 'uninstall'], { env });
+  assert.ok(fs.existsSync(source), `uninstall deleted the source: ${un.stdout}`);
+  for (const args of [['install', 'FORCE=1'], ['install', 'DEST=skills/grade', 'FORCE=1']]) {
+    const r = run('make', ['--no-print-directory', '-C', repo, ...args], { env });
+    assert.notEqual(r.status, 0, `${args.join(' ')}: ${r.stdout}`);
+    assert.match(r.stdout, /refusing: .* inside this checkout/);
+    assert.ok(fs.existsSync(source), `${args.join(' ')} deleted the source`);
+  }
+  fs.rmSync(base, { recursive: true, force: true });
+});
+
+test('the Codex harness reads its queries from a path with a space', () => {
+  const base = tmp();
+  const repo = repoCopy(base, 'my repo');
+  // /usr/bin/true stands in for codex: no model runs, the harness only has to get through its own steps.
+  const r = run(process.execPath, [path.join(repo, 'scripts', 'codex-evals.mjs'), 'trigger', '--runs', '1'], { env: { ...process.env, CODEX_BIN: '/usr/bin/true' } });
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /written to/);
+  fs.rmSync(base, { recursive: true, force: true });
+});

@@ -18,7 +18,7 @@ Then open any project of yours in Claude Code and type `grade this project for m
 
 What the first run is like: Claude Code asks before the skill runs a command or writes a file, unless you allowed that already. In quick mode it reads, runs the project's own safe checks and writes only to `.grading/`, so you can say no to anything else it asks. On the small test projects a quick grade took one and a half to two minutes on Sonnet; a real project takes longer, and it uses your Claude allowance like any other session. You can tell the skill loaded when Claude Code shows it using the `grade` skill, and when the opinion's first paragraph says "with grade" and a version.
 
-Codex, IBM Bob or a Claude app: see [Install](#install).
+Codex, IBM Bob or a Claude app: see [Install](#install). In Codex, start your prompt with `$grade`: on its own, Codex loaded the skill in 21 of 39 test runs.
 
 ## What you get
 

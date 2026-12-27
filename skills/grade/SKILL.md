@@ -96,7 +96,7 @@ The grade moves only on evidence from the current round. Never raise it for effo
 ```markdown
 # <Agent>'s opinion on <subject>
 
-<What it is, in one line.> Graded for <audience 1> and <audience 2>. First written <date> against <commit, version or the state checked>, by <agent and model> with grade 1.1.4. Each revision updates the status, the grades and the "Where it stands" line; the opinion text from "The short version" on stays as written, so you can check me against it.
+<What it is, in one line.> Graded for <audience 1> and <audience 2>. First written <date> against <commit, version or the state checked>, by <agent and model> with grade 1.1.5. Each revision updates the status, the grades and the "Where it stands" line; the opinion text from "The short version" on stays as written, so you can check me against it.
 
 ## Status
 <date of this revision; one row per issue: # | Lens | Issue | State (open / fixed: how / decided by <user>: what) | Where>
@@ -145,7 +145,7 @@ Out of reach: <what only the user, a customer or time can provide>. The A+ cover
 - **A record from before this rule** (an opinion in `docs/review/`, `notes/` or `article/`): a re-grade moves your own pair into `.grading/`, if git doesn't track it, and continues it there; say in the Revisions entry where it came from. A tracked one stays where it is.
 - **Name the files after yourself.** `<agent>` is your own name in lowercase (`claude_opinion.md`, `codex_opinion.md`), so several graders can sit side by side on one subject. One lens asked for: `<agent>_opinion_<lens>.md` and `<agent>_approval_<lens>.md`. Otherwise one pair of files.
 - If your files exist, revise them in place (see "Iterating"), whatever the case of the name (`Claude_approval.md` is the same file). Don't write a fresh one beside them, because the history is the point.
-- **An HTML view for readers:** `scripts/report.mjs` (see "Report in chat") writes `<agent>_report.html` next to the two files, in the same private folder. The Markdown stays the record; the HTML is regenerated from it.
+- **An HTML view for readers:** `scripts/report.mjs` (see "Report in chat") writes `<agent>_report.html` next to the two files, in the same private folder (`<agent>_report_<lens>.html` for a one-lens grade). The Markdown stays the record; the HTML is regenerated from it.
 - **A re-grade continues the record it was asked to re-grade,** in place, even when another grader started it. Say in the Revisions entry who re-graded.
 - Other graders' files are evidence to read, never to edit. For a new grade beside them, write your own pair.
 
@@ -166,7 +166,7 @@ Update the opinion's status table as each criterion closes.
 ```markdown
 # <Agent>'s approval of <subject>
 
-Written <date>, against <commit, version or state>, by <agent and model> with grade 1.1.4. It follows `<agent>_opinion.md`. Graded for <audiences>. <If you made the changes yourself: "I made these changes myself, so this is a self-review: read the evidence column, not the verdict.">
+Written <date>, against <commit, version or state>, by <agent and model> with grade 1.1.5. It follows `<agent>_opinion.md`. Graded for <audiences>. <If you made the changes yourself: "I made these changes myself, so this is a self-review: read the evidence column, not the verdict.">
 
 ## Grade
 **<overall grade>** (was <previous> on <date>). <one paragraph: why this grade and not the next one up>

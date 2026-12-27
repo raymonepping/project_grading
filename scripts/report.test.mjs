@@ -68,3 +68,26 @@ test('the script writes <agent>_report.html beside the files, for each agent', (
   assert.match(fs.readFileSync(path.join(dir, 'claude_report.html'), 'utf8'), /id="approval"/);
   fs.rmSync(dir, { recursive: true, force: true });
 });
+
+test('the header shows current grades only, not the Was column', () => {
+  const approval = "# Claude's approval of tally\n\n| Lens | Me | Was |\n| --- | --- | --- |\n| **Overall** | **A** | **B+** |\n";
+  assert.deepEqual(overall(approval), [{ audience: 'Me', grade: 'A' }]);
+  const html = render({ agent: 'claude', opinion, approval });
+  assert.equal((html.match(/class="big /g) || []).length, 1);
+});
+
+test('bold around a code span renders, and code stays literal', () => {
+  assert.equal(inline('**run `make` first**'), '<strong>run <code>make</code> first</strong>');
+  assert.equal(inline('`**not bold**`'), '<code>**not bold**</code>');
+});
+
+test('a one-lens grade gets its own report, beside the full one', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'grade-report-'));
+  fs.writeFileSync(path.join(dir, 'claude_opinion.md'), opinion);
+  fs.writeFileSync(path.join(dir, 'claude_opinion_security.md'), opinion.replace('tally', 'tally security'));
+  const r = spawnSync(process.execPath, ['skills/grade/scripts/report.mjs', dir], { encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(fs.readFileSync(path.join(dir, 'claude_report_security.html'), 'utf8'), /tally security/);
+  assert.match(fs.readFileSync(path.join(dir, 'claude_report.html'), 'utf8'), /<title>tally: grade report/);
+  fs.rmSync(dir, { recursive: true, force: true });
+});

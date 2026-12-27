@@ -43,6 +43,7 @@ package-check: package ## Prove dist/grade.skill holds exactly skills/grade with
 install: check ## Install for Claude Code in ~/.claude/skills/grade (FORCE=1 replaces one that exists)
 	@# Every path is quoted: a home folder with a space in it must never split DEST.
 	@case "$$(basename "$(DEST)")" in grade) ;; *) echo "refusing: DEST must end in /grade, got $(DEST)"; exit 1;; esac
+	@node scripts/dest-check.mjs "$(DEST)"
 	@if [ -e "$(DEST)" ] && [ "$(FORCE)" != 1 ]; then echo "$(DEST) exists; run make install FORCE=1 to replace it"; exit 1; fi
 	@if [ -e "$(DEST)" ] && ! grep -qs '^name: grade$$' "$(DEST)/SKILL.md"; then echo "refusing: $(DEST) is not a copy of this skill; move it away yourself"; exit 1; fi
 	@rm -rf "$(DEST)" && mkdir -p "$$(dirname "$(DEST)")" && cp -R "$(SKILL)" "$(DEST)" && rm -rf "$(DEST)/evals"
@@ -56,7 +57,7 @@ install-bob: ## Install for IBM Bob in ~/.bob/skills/grade (FORCE=1 replaces)
 
 uninstall: ## Remove every installed copy of this skill (only folders whose SKILL.md says name: grade)
 	@for d in "$(CLAUDE_DEST)" "$(CODEX_DEST)" "$(BOB_DEST)"; do \
-	  if [ -f "$$d/SKILL.md" ] && grep -q '^name: grade$$' "$$d/SKILL.md"; then rm -rf "$$d" && echo "removed $$d"; fi; done
+	  if [ -f "$$d/SKILL.md" ] && grep -q '^name: grade$$' "$$d/SKILL.md" && node scripts/dest-check.mjs "$$d"; then rm -rf "$$d" && echo "removed $$d"; fi; done
 
 installed: ## Show each install location: same as the source, different, or absent
 	@for d in "$(CLAUDE_DEST)" "$(CODEX_DEST)" "$(BOB_DEST)"; do \

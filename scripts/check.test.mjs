@@ -30,6 +30,7 @@ test('a good skill passes', () => assert.deepEqual(checkSkill(makeSkill()), []))
 
 const broken = {
   'missing SKILL.md': [{ 'SKILL.md': null }, /SKILL.md is missing/],
+  'empty description': [{ 'SKILL.md': fm('') }, /description is empty/],
   'description over 1024': [{ 'SKILL.md': fm('x'.repeat(1025)) }, /limit 1024/],
   'colon in description': [{ 'SKILL.md': fm('Grade it: anything.') }, /breaks YAML/],
   'name differs from folder': [{ 'SKILL.md': '---\nname: other\ndescription: ok\n---\n' }, /differs from the folder/],

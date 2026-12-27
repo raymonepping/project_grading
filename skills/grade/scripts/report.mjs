@@ -18,16 +18,16 @@ function safeHref(url) {
   return null;
 }
 
+// Code spans are set aside first (as \u0000n\u0000), so bold and links can wrap them and never reach inside them.
 export function inline(text) {
-  return text.split(/(`[^`]*`)/).map((part) => {
-    if (/^`[^`]*`$/.test(part)) return `<code>${esc(part.slice(1, -1))}</code>`;
-    let s = esc(part);
-    s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, t, u) => {
-      const href = safeHref(u.replace(/&amp;/g, '&'));
-      return href ? `<a href="${esc(href)}" rel="noopener noreferrer">${t}</a>` : t;
-    });
-    return s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
-  }).join('');
+  const codes = [];
+  let s = esc(text.replace(/\u0000/g, '').replace(/`([^`]*)`/g, (_, c) => `\u0000${codes.push(c) - 1}\u0000`));
+  s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, t, u) => {
+    const href = safeHref(u.replace(/&amp;/g, '&'));
+    return href ? `<a href="${esc(href)}" rel="noopener noreferrer">${t}</a>` : t;
+  });
+  s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  return s.replace(/\u0000(\d+)\u0000/g, (_, i) => `<code>${esc(codes[i])}</code>`);
 }
 
 function cell(raw) {
@@ -97,8 +97,9 @@ export function overall(md) {
   while (h > 0 && /^\s*\|/.test(lines[h - 1])) h -= 1;
   const head = splitRow(lines[h]);
   const row = splitRow(lines[at]);
+  // Audience columns only: "Was" holds the previous grade and "Why" the reason, never a current grade.
   return head.slice(1).map((aud, k) => ({ audience: aud.trim(), grade: (row[k + 1] || '').replace(/\*\*/g, '').trim() }))
-    .filter((x) => GRADES.includes(x.grade));
+    .filter((x) => !/^(was|why)\b/i.test(x.audience) && GRADES.includes(x.grade));
 }
 
 const CSS = `
@@ -138,7 +139,7 @@ footer{margin-top:2rem;color:var(--muted);font-size:.85rem}
 @media print{body{background:#fff}header.card{background:#fff;color:var(--ink);border:1px solid var(--line)}header.card p,.overalls small{color:var(--muted)}.overalls .big{border:1px solid var(--line)}nav{display:none}section{border:none;padding:0;break-inside:auto}}
 `;
 
-export function render({ agent, opinion, approval }) {
+export function render({ agent, opinion, approval, lens = '' }) {
   const h1 = (opinion.match(/^# (.+)$/m) || [])[1] || `${agent} report`;
   const subject = h1.replace(/^.*?(opinion|approval) (on|of) /i, '');
   const where = (opinion.match(/^Where it stands: (.+)$/m) || [])[1];
@@ -156,7 +157,7 @@ export function render({ agent, opinion, approval }) {
 ${nav}
 <section id="opinion">${markdown(opinion)}</section>
 ${approval ? `<section id="approval">${markdown(approval)}</section>` : ''}
-<footer>Made from ${esc(agent)}_opinion.md${approval ? ` and ${esc(agent)}_approval.md` : ''}, which stay the record. Regenerate after every revision.</footer>
+<footer>Made from ${esc(agent)}_opinion${esc(lens)}.md${approval ? ` and ${esc(agent)}_approval${esc(lens)}.md` : ''}, which stay the record. Regenerate after every revision.</footer>
 </main></body></html>
 `;
 }
@@ -166,15 +167,18 @@ const isMain = () => { try { return fs.realpathSync(process.argv[1]) === fs.real
 if (isMain()) {
   const [dir, only] = process.argv.slice(2);
   if (!dir || !fs.existsSync(dir)) { console.error('usage: node report.mjs <folder> [agent]'); process.exit(2); }
-  const agents = only ? [only.toLowerCase()] : fs.readdirSync(dir).map((f) => f.match(/^([a-z0-9-]+)_opinion\.md$/i)?.[1]?.toLowerCase()).filter(Boolean);
-  if (!agents.length) { console.error(`no <agent>_opinion.md in ${dir}`); process.exit(1); }
-  const find = (name) => fs.readdirSync(dir).find((f) => f.toLowerCase() === name);
-  for (const agent of new Set(agents)) {
-    const op = find(`${agent}_opinion.md`);
-    if (!op) { console.error(`no ${agent}_opinion.md in ${dir}`); process.exitCode = 1; continue; }
-    const ap = find(`${agent}_approval.md`);
-    const html = render({ agent, opinion: fs.readFileSync(path.join(dir, op), 'utf8'), approval: ap ? fs.readFileSync(path.join(dir, ap), 'utf8') : '' });
-    const out = path.join(dir, `${agent}_report.html`);
+  const files = fs.readdirSync(dir);
+  const find = (name) => files.find((f) => f.toLowerCase() === name);
+  // <agent>_opinion.md, or <agent>_opinion_<lens>.md for a grade of one lens; each gets its own report.
+  const grades = files.map((f) => f.match(/^([a-z0-9-]+)_opinion(_[a-z0-9-]+)?\.md$/i)).filter(Boolean)
+    .map((m) => ({ agent: m[1].toLowerCase(), lens: (m[2] || '').toLowerCase() }))
+    .filter((g) => !only || g.agent === only.toLowerCase());
+  if (!grades.length) { console.error(`no ${only ? only.toLowerCase() : '<agent>'}_opinion.md in ${dir}`); process.exit(1); }
+  for (const { agent, lens } of grades) {
+    const op = find(`${agent}_opinion${lens}.md`);
+    const ap = find(`${agent}_approval${lens}.md`);
+    const html = render({ agent, lens, opinion: fs.readFileSync(path.join(dir, op), 'utf8'), approval: ap ? fs.readFileSync(path.join(dir, ap), 'utf8') : '' });
+    const out = path.join(dir, `${agent}_report${lens}.html`);
     fs.writeFileSync(out, html);
     console.log(out);
   }

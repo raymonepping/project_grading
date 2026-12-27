@@ -11,8 +11,9 @@ import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const skillDir = process.env.SKILL_DIR || path.join(root, 'skills', 'grade');
 const outDir = path.join(root, 'dist', 'evals-codex');
 const [mode, ...rest] = process.argv.slice(2);
