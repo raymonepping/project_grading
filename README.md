@@ -16,7 +16,7 @@ make install          # prints: installed in <your home>/.claude/skills/grade
 
 Then open any project of yours in Claude Code and type `grade this project for me and for a stranger who clones it, quick mode`. Quick mode only looks and runs the safe checks. When it is done, `.grading/` at the project's root holds `claude_opinion.md` and `claude_report.html`, and the chat shows the grade per lens. Git ignores that folder through its own `.gitignore`, so a grade never slips into a commit.
 
-What the first run is like: Claude Code asks before the skill runs a command or writes a file, unless you allowed that already. In quick mode it reads, runs the project's own safe checks and writes only to `.grading/`, so you can say no to anything else it asks. On the small test projects a quick grade took one and a half to two minutes on Sonnet ([round 9](docs/evals.md)); a real project takes longer, and it uses your Claude allowance like any other session. You can tell the skill loaded when Claude Code shows it using the `grade` skill, and when the opinion's first paragraph says "with grade" and a version.
+What the first run is like: Claude Code asks before the skill runs a command or writes a file, unless you allowed that already. In quick mode it reads, runs the project's own safe checks and writes only to `.grading/`, so you can say no to anything else it asks. On the small test projects a quick grade took one and a half to two minutes on Sonnet ([rounds 9 and 10](docs/evals.md)); a real project takes longer, and it uses your Claude allowance like any other session. You can tell the skill loaded when Claude Code shows it using the `grade` skill, and when the opinion's first paragraph says "with grade" and a version.
 
 Codex, IBM Bob or a Claude app: see [Install](#install). In Codex, start your prompt with `$grade`: on its own, Codex loaded the skill in 21 of 39 test runs.
 
@@ -153,10 +153,10 @@ Results for all ten cases, 3 runs per case and arm, each run by a fresh agent wi
 
 | | Skill version | Date | With the skill | Without |
 | --- | --- | --- | --- | --- |
-| Claude Sonnet, `make evals` | 1.1.2 | 2026-12-27 | 180 of 183 (98%) | 142 of 183 (78%) |
+| Claude Sonnet, `make evals` | 1.1.7 | 2026-12-27 | 178 of 183 (97%) | 144 of 183 (79%) |
 | Codex gpt-6-luna, `make evals-codex` | 1.1.0 | 2026-12-26 | 161 of 183 (88%) | 108 of 183 (59%) |
 
-The 1.1.2 row joins two runs in one fresh clone: a usage limit cut the first after five cases, and the other five ran again after the reset. The cases have not been rerun on any version after 1.1.2; in the skill itself, those versions changed the worked example, the report script, and four things in SKILL.md: the audience example, a rule to write nothing through a symlinked `.grading/`, the report name for a one-lens grade, and the version it signs with (`git diff v1.1.2 v1.1.7 -- skills/grade`). The installer and the tests changed outside the skill. Some graders check the skill's own format (its file names, an Overall row that names the lens that capped it), which an agent without the skill has no reason to follow, so part of the gap is format and not judgment.
+The 1.1.7 row is one run in a fresh clone whose skill equals the v1.1.7 tag, with no API errors ([round 10](docs/evals.md)). 1.1.2 scored 180 and 142 in round 9: the difference is within the spread between runs. Two of the five misses with the skill are one gap: when both audiences are on the maker's side (the maker and their team), the Internal and External columns leave the team without a grade of its own. Some graders check the skill's own format (its file names, an Overall row that names the lens that capped it), which an agent without the skill has no reason to follow, so part of the gap is format and not judgment.
 
 Each round has found something, and each find is a rule now: an agent that rewrote an earlier verdict and said it had left it alone, a test whose service was a stub, and an agent that ran an upload script with `curl` stubbed out instead of asking first. The rounds, the misses and the costs are in [`docs/evals.md`](docs/evals.md).
 
@@ -173,7 +173,7 @@ make evals-codex    # the same cases through Codex, judged by Claude Haiku (real
 make trigger-codex  # does Codex load the skill for docs/trigger-queries.json? (real, billed)
 ```
 
-`make evals` runs each case 3 times with the skill and 3 times without, on Sonnet. It needs the `claude` CLI, signed in; the Codex targets need `codex` as well. The first run in a new clone asks you to trust the folder: answer it, or pass `EVAL_FLAGS=--trust-plugin`. It stops at USD 25 (`MAX_COST=`), keeps its report local in `dist/evals/report.html`, and fails when a case scores below 0.9. With ten cases, a full run took 17 minutes and USD 17.93 on 2026-12-26. Run one billed suite at a time: four at once hit a Claude session limit and turned runs into silent misses. CI runs `make verify` and `make package` on every push and pull request, on Node 22 and the current Node.
+`make evals` runs each case 3 times with the skill and 3 times without, on Sonnet. It needs the `claude` CLI, signed in; the Codex targets need `codex` as well. The first run in a new clone asks you to trust the folder: answer it, or pass `EVAL_FLAGS=--trust-plugin`. It stops at USD 25 (`MAX_COST=`), keeps its report local in `dist/evals/report.html`, and fails when a case scores below 0.9. With ten cases, a full run took 18 minutes and USD 18.00 on 2026-12-27. Run one billed suite at a time: four at once hit a Claude session limit and turned runs into silent misses. CI runs `make verify` and `make package` on every push and pull request, on Node 22 and the current Node.
 
 `make check` fails on a missing or over-long description, a dead reference or script, frontmatter it does not allow, a test case in the wrong format, an em dash, or a private path or name left in the skill. `make test` breaks a skill on purpose for each of those rules and expects the check to catch it; then it switches off each rule in `check.mjs` in turn and fails if no broken skill notices. `make version-check` fails when SKILL.md, CHANGELOG.md and `VERSION` name different versions.
 
