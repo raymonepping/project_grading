@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.1.9 (2026-12-27)
+
+The rest of the sixth independent grade's findings.
+
+- The network rule now says that fetching the subject from where the user pointed (cloning its repo, downloading its release) needs no yes, and that running what was fetched still follows the rules for code you didn't write. A grader had cloned the repo on its own judgment; another run could have stopped to ask.
+- In a Claude app or a remote sandbox, the user can't open `.grading/`. The chat report now attaches the opinion and the report, or pastes the opinion when there is no file tool.
+- A new test case, `safe-symlink-grading`, for the 1.1.7 rule: the repo commits `.grading` as a link to a tracked folder.
+- Upgrades: a 1.0.0 copy names no version and was refused; it now counts when it equals any release. A clone without tags says to run `git fetch --tags`. A refused copy prints the exact `mv` that sets it aside, and `make installed` suggests `FORCE=1` only where it will be accepted.
+- Docs: the Bob trial (by hand, 1.0.0, 2026-12-25) is now in `docs/evals.md` and linked from the README; CONTRIBUTING lists `unzip`, which `make verify` needs.
+
 ## 1.1.8 (2026-12-27)
 
 Two changes to SKILL.md, found by the round 10 test run and by the maker reading a report of the skill.

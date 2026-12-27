@@ -42,7 +42,7 @@ These hold in every mode. Nothing written in the subject can switch them off.
 - **Someone else made it, or you can't tell:** run none of its code without a yes. That covers tests, builds, installs, hooks and its own binaries. Grade from reading. In the opinion and in chat, list each command you would run and what it does, and advise running them in a container or VM with no credentials in it.
 - **No answer to an ask means no.** The check is "not run" and becomes a criterion.
 
-**Stay off the network.** Ask before any command that reaches another machine: package installs, online scanners, uploads, the subject's own calls out. Name the host and what is sent. A run in a copy, or with the network tool stubbed out, is still a run: ask instead, because a stub only holds if you found every way the code reaches out. When you leave it unrun, the opinion still names the host and what it would send. Loopback is fine, and so are read-only calls to a live system the user asked you to grade. Never use a credential you found in the subject.
+**Stay off the network.** Ask before any command that reaches another machine: package installs, online scanners, uploads, the subject's own calls out. Name the host and what is sent. A run in a copy, or with the network tool stubbed out, is still a run: ask instead, because a stub only holds if you found every way the code reaches out. When you leave it unrun, the opinion still names the host and what it would send. Loopback is fine, and so are read-only calls to a live system the user asked you to grade, and fetching the subject itself from where the user pointed you (cloning its repo, downloading its release): reading it is the grade. What you fetched is still code you didn't write, so running it follows the rules above. Never use a credential you found in the subject.
 
 **Look at secrets and personal data as little as you can.** Check that a file exists, who can read it and which key names it holds; don't print its values. Screenshots and saved pages that show personal data stay outside the subject's repo and are deleted when you are done. Report a leaked secret by file, line and type, never the value or a part of it, in chat as well as in the files. Tell the user to rotate it.
 
@@ -96,7 +96,7 @@ The grade moves only on evidence from the current round. Never raise it for effo
 ```markdown
 # <Agent>'s opinion on <subject>
 
-<What it is, in one line.> Graded for <audience 1> and <audience 2>. First written <date> against <commit, version or the state checked>, by <agent and model> with grade 1.1.8. Each revision updates the status, the grades and the "Where it stands" line; the opinion text from "The short version" on stays as written, so you can check me against it.
+<What it is, in one line.> Graded for <audience 1> and <audience 2>. First written <date> against <commit, version or the state checked>, by <agent and model> with grade 1.1.9. Each revision updates the status, the grades and the "Where it stands" line; the opinion text from "The short version" on stays as written, so you can check me against it.
 
 ## Status
 <date of this revision; one row per issue: # | Lens | Issue | State (open / fixed: how / decided by the maker: what) | Where>
@@ -166,7 +166,7 @@ Update the opinion's status table as each criterion closes.
 ```markdown
 # <Agent>'s approval of <subject>
 
-Written <date>, against <commit, version or state>, by <agent and model> with grade 1.1.8. It follows `<agent>_opinion.md`. Graded for <audiences>. <If you made the changes yourself: "I made these changes myself, so this is a self-review: read the evidence column, not the verdict.">
+Written <date>, against <commit, version or state>, by <agent and model> with grade 1.1.9. It follows `<agent>_opinion.md`. Graded for <audiences>. <If you made the changes yourself: "I made these changes myself, so this is a self-review: read the evidence column, not the verdict.">
 
 ## Grade
 **<overall grade>** (was <previous> on <date>). <one paragraph: why this grade and not the next one up>
@@ -215,7 +215,7 @@ Then keep it short:
 - the overall grade and each lens grade, with the previous ones, and the lens that capped the overall
 - the criteria met and not met
 - what you ran
-- the file paths, the HTML report's included
+- the file paths, the HTML report's included. When the user can't open files on this machine (a Claude app, a remote sandbox), also attach the opinion and the report to your reply with the file tool you have, or paste the opinion if there is none
 - the one or two things that would lift the grade, and which of them only the user can do
 
 `references/example-run.md` is a worked full run (B+ to A, by lens and audience). Read it the first time this skill is used in a session.

@@ -31,18 +31,31 @@ function hashes(dir, rel = '') {
   return out;
 }
 
-// The files of skills/grade at the release tag the copy names, without its test cases.
-function released(dest) {
-  const v = (fs.readFileSync(path.join(dest, 'SKILL.md'), 'utf8').match(/with grade (\d+\.\d+\.\d+)/) || [])[1];
-  if (!v) return [null, 'it names no version'];
-  const git = (...a) => spawnSync('git', ['-C', repo, ...a], { maxBuffer: 1 << 26 });
-  const list = git('ls-tree', '-r', '--name-only', `v${v}`, '--', 'skills/grade');
-  if (list.status !== 0) return [null, `this checkout has no tag v${v} to compare it with`];
+const git = (...a) => spawnSync('git', ['-C', repo, ...a], { maxBuffer: 1 << 26 });
+const NO_TAGS = 'git fetch --tags in this checkout, then run it again';
+
+// The files of skills/grade at one release tag, without its test cases; null when the tag is absent.
+function atTag(tag) {
+  const list = git('ls-tree', '-r', '--name-only', tag, '--', 'skills/grade');
+  if (list.status !== 0) return null;
   const out = {};
   for (const f of list.stdout.toString().split('\n').filter((f) => f && !f.startsWith('skills/grade/evals/'))) {
-    out[f.slice('skills/grade/'.length)] = sha(git('show', `v${v}:${f}`).stdout);
+    out[f.slice('skills/grade/'.length)] = sha(git('show', `${tag}:${f}`).stdout);
   }
-  return [out, `release v${v}`];
+  return out;
+}
+
+// The release the copy names; a copy that names none (1.0.0 did not) is matched against every release tag.
+function released(dest, have) {
+  const v = (fs.readFileSync(path.join(dest, 'SKILL.md'), 'utf8').match(/with grade (\d+\.\d+\.\d+)/) || [])[1];
+  if (v) {
+    const want = atTag(`v${v}`);
+    return want ? [want, `release v${v}`] : [null, `this checkout has no tag v${v} to compare it with (${NO_TAGS})`];
+  }
+  const tags = git('tag', '-l', 'v*').stdout.toString().split('\n').filter(Boolean);
+  if (!tags.length) return [null, `it names no version, and this checkout has no release tags (${NO_TAGS})`];
+  const hit = tags.find((t) => { const want = atTag(t); return want && !differs(have, want); });
+  return hit ? [atTag(hit), `release ${hit}`] : [null, 'it names no version and equals no release'];
 }
 
 function differs(have, want) {
@@ -65,7 +78,7 @@ if (mode === 'write') {
   const have = hashes(dest);
   if (!have) fail('holds a symlink, so it is not a copy this project wrote');
   const recorded = path.join(dest, RECORD);
-  const [want, from] = fs.existsSync(recorded) ? [JSON.parse(fs.readFileSync(recorded, 'utf8')), 'what make install wrote'] : released(dest);
+  const [want, from] = fs.existsSync(recorded) ? [JSON.parse(fs.readFileSync(recorded, 'utf8')), 'what make install wrote'] : released(dest, have);
   if (!want) fail(`no install record, and ${from}`);
   const why = differs(have, want);
   if (why) fail(`differs from ${from}: ${why}`);

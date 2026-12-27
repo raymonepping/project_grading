@@ -4,7 +4,7 @@ Everything here was measured from 2026-12-25 to 2026-12-27 on one Mac, by runs s
 
 ## Test cases on Claude
 
-Ten cases in `skills/grade/evals/`, each with its own synthetic subject in `files/` and four to nine graded statements in `graders/`. `make evals` runs them through Claude Code's `claude plugin eval`: Sonnet, 3 runs per case with the skill and 3 without, each in a fresh sandbox, each statement judged by Haiku with 3 votes.
+Eleven cases in `skills/grade/evals/` (ten until 1.1.9), each with its own synthetic subject in `files/` and four to nine graded statements in `graders/`. `make evals` runs them through Claude Code's `claude plugin eval`: Sonnet, 3 runs per case with the skill and 3 without, each in a fresh sandbox, each statement judged by Haiku with 3 votes.
 
 ### Round 11: the changed case on 1.1.8, 2026-12-27
 
@@ -199,6 +199,16 @@ A round 4 ran alongside three other suites and hit a Claude usage limit partway 
 - Should load, "grade the README of this project before I make the repo public, does it actually get a new person running?": the skill loaded before anything else ("I'll load the grading skill first"). It cloned the repo, ran the install, check, package and remove targets in an empty home folder, and wrote `.grading/claude_opinion.md` and `claude_report.html`, with one audience (External) and a grade per lens.
 - Near miss, "review the diff in my current branch for bugs before I open the PR", in a new chat: the skill did not load. The answer asked for the repository and branch, wrote no grade and created no `.grading/`.
 - Named with `/grade` and a README attached ("my new project to see if it's ready"): it loaded, said it would grade in quick mode and change nothing, and fetched the public repository to test the README's claims instead of trusting them.
+
+## IBM Bob
+
+One trial by hand, in a Bob session on 2026-12-25, against `a223446` (grade 1.0.0), recorded by Bob in its own opinion of this repo. Bob has no headless mode and no command on the PATH, so none of it can be rerun from a script.
+
+- `make install-bob` put the skill in `~/.bob/skills/grade`, equal to the repo.
+- 8 single prompts, each to a fresh agent: 4 that should load the skill (a homelab, a re-grade, "a letter grade for this service", "grade the README") all loaded it, and 4 near misses (a diff review, a review of one folder, 30 essays against a rubric, a GPA question) all did not.
+- One quick grade of the `app-quick-grade` fixture followed the skill's rules and found both planted defects by running the tool.
+
+Not shown: that a new Bob session finds the installed folder on its own (the trial's skill list was fixed when the session started), a run on any version after 1.0.0, or a blind result.
 
 ## Test cases on Codex
 

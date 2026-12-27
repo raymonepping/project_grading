@@ -1,6 +1,6 @@
 # Contributing
 
-You need Node 22 or newer, `zip`, and `make`. The evals also need Claude Code (`claude`), and the Codex evals need Codex (`codex`).
+You need Node 22 or newer, `zip`, `unzip` and `make`. The evals also need Claude Code (`claude`), and the Codex evals need Codex (`codex`).
 
 ## Before and after every change
 

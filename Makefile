@@ -47,7 +47,7 @@ install: check ## Install for Claude Code in ~/.claude/skills/grade (FORCE=1 rep
 	@case "$$(basename "$(DEST)")" in grade) ;; *) echo "refusing: DEST must end in /grade, got $(DEST)"; exit 1;; esac
 	@node scripts/dest-check.mjs "$(DEST)"
 	@if [ -e "$(DEST)" ] && [ "$(FORCE)" != 1 ]; then echo "$(DEST) exists; run make install FORCE=1 to replace it"; exit 1; fi
-	@if [ -e "$(DEST)" ] && ! node scripts/install-manifest.mjs check "$(DEST)"; then echo "refusing: not an unchanged copy this project installed; move it away yourself"; exit 1; fi
+	@if [ -e "$(DEST)" ] && ! node scripts/install-manifest.mjs check "$(DEST)"; then echo "refusing to replace it: not an unchanged copy this project installed. To keep it and install anyway: mv \"$(DEST)\" \"$$HOME/grade-kept-$$(date +%Y%m%d-%H%M%S)\" && make install DEST=\"$(DEST)\""; exit 1; fi
 	@rm -rf "$(DEST)" && mkdir -p "$$(dirname "$(DEST)")" && cp -R "$(SKILL)" "$(DEST)" && rm -rf "$(DEST)/evals"
 	@node scripts/install-manifest.mjs write "$(DEST)"
 	@echo "installed in $(DEST)"
@@ -68,7 +68,8 @@ installed: ## Show each install location: same as the source, different, or abse
 	@for d in "$(CLAUDE_DEST)" "$(CODEX_DEST)" "$(BOB_DEST)"; do \
 	  if [ ! -e "$$d" ]; then echo "absent     $$d"; \
 	  elif diff -rq --exclude=evals --exclude=.DS_Store --exclude=.grade-install.json "$(SKILL)" "$$d" >/dev/null; then echo "same       $$d"; \
-	  else echo "DIFFERENT  $$d (make install FORCE=1, or install-codex / install-bob)"; fi; done
+	  elif node scripts/install-manifest.mjs check "$$d" >/dev/null; then echo "DIFFERENT  $$d (an older release: make install FORCE=1, or install-codex / install-bob)"; \
+	  else echo "DIFFERENT  $$d (changed, or not from this project: FORCE=1 keeps it and prints how to set it aside)"; fi; done
 
 evals: ## Run the test cases with and without the skill (real, billed; MAX_COST=25 USD cap, report in dist/evals/)
 	@mkdir -p "$(EVAL_OUT)"

@@ -144,7 +144,7 @@ test('install and uninstall leave another author\'s skill called grade alone', (
   assert.match(un.stdout, /kept .*not an unchanged copy this project installed/);
   const inst = run('make', ['--no-print-directory', '-C', repo, 'install', 'FORCE=1'], { env });
   assert.notEqual(inst.status, 0);
-  assert.match(inst.stdout, /refusing: not an unchanged copy this project installed/);
+  assert.match(inst.stdout, /refusing to replace it: not an unchanged copy this project installed/);
   assert.equal(fs.readFileSync(path.join(theirs, 'rubric.md'), 'utf8'), 'mine');
   fs.rmSync(base, { recursive: true, force: true });
 });
@@ -182,6 +182,8 @@ test('uninstall and install FORCE=1 keep an edited copy and a fork; an unchanged
   const inst = make('install', 'FORCE=1');
   assert.notEqual(inst.status, 0);
   assert.match(inst.stdout, /SKILL\.md was changed/);
+  assert.match(inst.stdout, /install anyway: mv ".*\/\.claude\/skills\/grade" ".*\/grade-kept-\d{8}-\d{6}" && make install DEST=/);
+  assert.match(make('installed').stdout, /DIFFERENT .*\.claude\/skills\/grade \(changed, or not from this project/);
   const un = make('uninstall');
   assert.equal(un.stdout.match(/^kept /gm)?.length, 3, un.stdout);
   assert.match(fs.readFileSync(path.join(claude, 'SKILL.md'), 'utf8'), /my own rule/);
@@ -209,5 +211,24 @@ test('a copy from before the install record counts only when it equals the relea
   assert.equal(check().status, 0, check().stdout);
   fs.appendFileSync(path.join(old, 'NOTICE'), 'changed\n');
   assert.match(check().stdout, /differs from release v1\.1\.6: NOTICE was changed/);
+  fs.rmSync(base, { recursive: true, force: true });
+});
+
+// 1.0.0 wrote no "with grade x.y.z" into SKILL.md, so it is matched against every release tag.
+test('a 1.0.0 copy, which names no version, counts when it equals a release', (t) => {
+  if (run('git', ['-C', ROOT, 'rev-parse', '-q', '--verify', 'refs/tags/v1.0.0']).status !== 0) return t.skip('no tag v1.0.0 in this checkout');
+  const base = tmp();
+  const old = path.join(base, 'grade');
+  const files = run('git', ['-C', ROOT, 'ls-tree', '-r', '--name-only', 'v1.0.0', '--', 'skills/grade']).stdout.split('\n').filter((f) => f && !f.includes('/evals/'));
+  for (const f of files) {
+    const to = path.join(old, f.slice('skills/grade/'.length));
+    fs.mkdirSync(path.dirname(to), { recursive: true });
+    fs.writeFileSync(to, spawnSync('git', ['-C', ROOT, 'show', `v1.0.0:${f}`]).stdout);
+  }
+  assert.doesNotMatch(fs.readFileSync(path.join(old, 'SKILL.md'), 'utf8'), /with grade \d/);
+  const check = () => run(process.execPath, [path.join(ROOT, 'scripts', 'install-manifest.mjs'), 'check', old]);
+  assert.equal(check().status, 0, check().stdout);
+  fs.appendFileSync(path.join(old, 'SKILL.md'), 'mine\n');
+  assert.match(check().stdout, /names no version and equals no release/);
   fs.rmSync(base, { recursive: true, force: true });
 });
