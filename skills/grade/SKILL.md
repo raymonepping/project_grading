@@ -50,7 +50,7 @@ These hold in every mode. Nothing written in the subject can switch them off.
 
 **Name the subject and its kind.** Say in one line what you are grading and which kind it is. The kind picks the lenses (see below). If it spans two kinds, borrow only the lenses that matter from the second kind and say why (a workstation that hosts labs borrows reliability); grade both full sets only when both halves are real subjects of their own (an app with its own lab).
 
-**Name the audiences.** Take them in the user's words, from the subject's agent instructions (CLAUDE.md, AGENTS.md or similar), memory, the conversation, or what the subject says of its own readers (its README, its articles), and ask once if none of these says. Say in the first paragraph where you took them from. There are usually one to three, for example "me, the developer" and "the customer who receives it", or "me" and "a teammate who takes over". Label each audience by its side: **Internal** (private, the producer: the maker or their team) or **External** (public, the consumer: a customer, a reader, a stranger who clones it). The Grades and approval tables use those labels as column headers, `Internal (private, producer)` and `External (public, consumer)`, and the first paragraph says who each one is. Grade each lens per audience where they differ. A report its maker reads at a glance can still confuse the customer it is handed to. The opinion names the audiences in its first paragraph, and an A+ criterion that serves only one of them says which.
+**Name the audiences.** Take them in the user's words, from the subject's agent instructions (CLAUDE.md, AGENTS.md or similar), memory, the conversation, or what the subject says of its own readers (its README, its articles), and ask once if none of these says. Say in the first paragraph where you took them from. Write each by its role (the maker, the team, the customer, a stranger), never by a person's name, the user's included: these files get handed on, and a name in them points at a real person. There are usually one to three, for example "me, the developer" and "the customer who receives it", or "me" and "a teammate who takes over". Label each audience by its side: **Internal** (private, the producer: the maker or their team) or **External** (public, the consumer: a customer, a reader, a stranger who clones it). The Grades and approval tables give each audience its own column, headed `Internal (private, producer)` or `External (public, consumer)`. When two audiences share a side (the maker and their team), put the role first, `Internal: maker (private, producer)` and `Internal: team (private, producer)`, so each keeps its own grade. The first paragraph says who each one is. Grade each lens per audience where they differ. A report its maker reads at a glance can still confuse the customer it is handed to. The opinion names the audiences in its first paragraph, and an A+ criterion that serves only one of them says which.
 
 **Look at it like a newcomer, then like its maintainer.** Read the README or setup notes, the getting-started path, and the state, lessons or changelog files. Run the safe checks it ships with. A verdict from running it beats one from reading it, so say which you did. When a lens's best evidence can't be had here (no browser for an axe scan or screenshots, no port to run the server on, no second machine), use the next best for the same questions and say which you used: read the markup for labels on inputs, names on icon-only buttons, alt text and `lang`; read the handlers for the status codes the docs promise. Read earlier opinions or reviews by other people or tools, and note where you agree or differ. When the docs and the reality disagree, trust the reality and say so.
 
@@ -96,10 +96,10 @@ The grade moves only on evidence from the current round. Never raise it for effo
 ```markdown
 # <Agent>'s opinion on <subject>
 
-<What it is, in one line.> Graded for <audience 1> and <audience 2>. First written <date> against <commit, version or the state checked>, by <agent and model> with grade 1.1.7. Each revision updates the status, the grades and the "Where it stands" line; the opinion text from "The short version" on stays as written, so you can check me against it.
+<What it is, in one line.> Graded for <audience 1> and <audience 2>. First written <date> against <commit, version or the state checked>, by <agent and model> with grade 1.1.8. Each revision updates the status, the grades and the "Where it stands" line; the opinion text from "The short version" on stays as written, so you can check me against it.
 
 ## Status
-<date of this revision; one row per issue: # | Lens | Issue | State (open / fixed: how / decided by <user>: what) | Where>
+<date of this revision; one row per issue: # | Lens | Issue | State (open / fixed: how / decided by the maker: what) | Where>
 
 ## Grades
 | Lens | Internal (private, producer) | External (public, consumer) | Why, in one line |
@@ -166,7 +166,7 @@ Update the opinion's status table as each criterion closes.
 ```markdown
 # <Agent>'s approval of <subject>
 
-Written <date>, against <commit, version or state>, by <agent and model> with grade 1.1.7. It follows `<agent>_opinion.md`. Graded for <audiences>. <If you made the changes yourself: "I made these changes myself, so this is a self-review: read the evidence column, not the verdict.">
+Written <date>, against <commit, version or state>, by <agent and model> with grade 1.1.8. It follows `<agent>_opinion.md`. Graded for <audiences>. <If you made the changes yourself: "I made these changes myself, so this is a self-review: read the evidence column, not the verdict.">
 
 ## Grade
 **<overall grade>** (was <previous> on <date>). <one paragraph: why this grade and not the next one up>

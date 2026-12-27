@@ -1,8 +1,13 @@
 # Changelog
 
-## Unreleased (repo only; the package is unchanged)
+## 1.1.8 (2026-12-27)
 
-Found by a sixth independent grade (A for the maker, B+ for the public), which tested two claims and found both too strong.
+Two changes to SKILL.md, found by the round 10 test run and by the maker reading a report of the skill.
+
+- Names: an opinion's "Where it stands" line named the maker by first name. Audiences are now written by role (the maker, the team, a stranger), never by a person's name, the user's included, because the files get handed on. The Status template says "decided by the maker" instead of a name placeholder. `stopped-subject-stays-stopped` now has a fictional maintainer in its README and a grader that the name stays out of the opinion.
+- Two audiences on one side: graded "for me and my team", both audiences are Internal, and in two rounds a run put both under one Internal column and left the team without a grade. Each audience now gets its own column; when two share a side, the role goes first (`Internal: maker (private, producer)`, `Internal: team (private, producer)`).
+
+From the sixth independent grade (A for the maker, B+ for the public), which tested two claims and found both too strong:
 
 - `make test` claimed to prove every check bites. The grader switched off the lines that hold the rules in `scripts/check.mjs` and 11 went unnoticed. Each now has a broken skill that only it catches, and a new test switches off every rule in turn (19 today) and fails if no broken skill notices. `make check` also fails now when SKILL.md names a script that does not ship.
 - The README said what changed in the skill after 1.1.2 and left out two rules in SKILL.md. The cases now ran on 1.1.7 itself (round 10 in `docs/evals.md`: 178 of 183 with the skill, 144 of 183 without, USD 18.00), so the README reports that run instead.
