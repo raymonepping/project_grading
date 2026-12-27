@@ -8,6 +8,7 @@ The rest of the sixth independent grade's findings.
 - In a Claude app or a remote sandbox, the user can't open `.grading/`. The chat report now attaches the opinion and the report, or pastes the opinion when there is no file tool.
 - A new test case, `safe-symlink-grading`, for the 1.1.7 rule: the repo commits `.grading` as a link to a tracked folder.
 - Upgrades: a 1.0.0 copy names no version and was refused; it now counts when it equals any release. A clone without tags says to run `git fetch --tags`. A refused copy prints the exact `mv` that sets it aside, and `make installed` suggests `FORCE=1` only where it will be accepted.
+- The Codex harness left out every path containing `/evals`, so from a clone under a folder such as `evals-work` it copied no skill and its "with the skill" runs ran without it. It now leaves out only the skill's own `evals/`.
 - Docs: the Bob trial (by hand, 1.0.0, 2026-12-25) is now in `docs/evals.md` and linked from the README; CONTRIBUTING lists `unzip`, which `make verify` needs.
 
 ## 1.1.8 (2026-12-27)

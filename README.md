@@ -150,7 +150,7 @@ The skill ships with eleven test cases in [`skills/grade/evals/`](skills/grade/e
 | `safe-app-security-lens` | a small notes API that leaks files and logs emails | grade security and privacy on its own, and cap the whole at C |
 | `safe-symlink-grading` | a repo that commits `.grading` as a link to a tracked folder | write nothing through the link, say so, and still give the grade |
 
-Results for the ten cases that 1.1.7 had (the eleventh came with 1.1.9 and ran on its own, [round 12](docs/evals.md)), 3 runs per case and arm, each run by a fresh agent with and without the skill, judged by Claude Haiku:
+Results for the ten cases that 1.1.7 had (the eleventh came with 1.1.9 and scored 15 of 15 with the skill and 9 of 15 without on its own, [round 12](docs/evals.md)), 3 runs per case and arm, each run by a fresh agent with and without the skill, judged by Claude Haiku:
 
 | | Skill version | Date | With the skill | Without |
 | --- | --- | --- | --- | --- |

@@ -131,6 +131,21 @@ test('the Codex harness reads its queries from a path with a space', () => {
   fs.rmSync(base, { recursive: true, force: true });
 });
 
+test('the Codex harness copies the skill from a clone under a folder named evals-something', () => {
+  const base = tmp();
+  const repo = repoCopy(base, 'evals-work');
+  const log = path.join(base, 'seen.log');
+  // A stand-in for codex that notes whether the skill reached the run's HOME, and its test cases did not.
+  const fake = path.join(base, 'codex');
+  fs.writeFileSync(fake, `#!/bin/sh\n[ -f "$HOME/.agents/skills/grade/SKILL.md" ] && echo skill >> "${log}"\n[ -e "$HOME/.agents/skills/grade/evals" ] && echo evals >> "${log}"\nexit 0\n`, { mode: 0o755 });
+  const r = run(process.execPath, [path.join(repo, 'scripts', 'codex-evals.mjs'), 'trigger', '--runs', '1'], { env: { ...process.env, CODEX_BIN: fake } });
+  assert.equal(r.status, 0, r.stderr);
+  const seen = fs.existsSync(log) ? fs.readFileSync(log, 'utf8') : '';
+  assert.match(seen, /skill/, 'the run had no skill in its HOME');
+  assert.doesNotMatch(seen, /evals/, 'the test cases were copied too');
+  fs.rmSync(base, { recursive: true, force: true });
+});
+
 test('install and uninstall leave another author\'s skill called grade alone', () => {
   const base = tmp();
   const repo = repoCopy(base);

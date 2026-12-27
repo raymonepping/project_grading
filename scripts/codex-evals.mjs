@@ -25,7 +25,8 @@ const codex = process.env.CODEX_BIN || 'codex';
 const codexHome = process.env.CODEX_HOME || path.join(os.homedir(), '.codex');
 
 function copySkill(dest) {
-  fs.cpSync(skillDir, dest, { recursive: true, filter: (src) => !src.includes(`${path.sep}evals`) });
+  // Only the skill's own evals/ is left out: a clone under a folder named evals-something must still copy.
+  fs.cpSync(skillDir, dest, { recursive: true, filter: (src) => path.relative(skillDir, src).split(path.sep)[0] !== 'evals' });
 }
 
 // Run codex exec in a fresh HOME; resolves with the JSONL event text. stopWhen(text) can end it early.
