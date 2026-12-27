@@ -47,8 +47,8 @@ It stops at A, not A+: the month's total could only be matched against the payme
 | --- | --- | --- | --- |
 | Claude Code | `make install` | `~/.claude/skills/grade` | `make evals`, trigger test |
 | Codex | `make install-codex` | `~/.agents/skills/grade` | `make evals-codex`, `make trigger-codex` |
-| IBM Bob | `make install-bob` | `~/.bob/skills/grade` | once by hand, on 1.0.0 ([result](docs/evals.md#ibm-bob)) |
-| Claude apps | upload `grade.skill` | your skills settings | by hand, on 1.1.2 |
+| IBM Bob | `make install-bob` | `~/.bob/skills/grade` | once by hand, on 1.0.0 ([result](docs/evals.md#ibm-bob)): Bob has no headless mode to script |
+| Claude apps | upload `grade.skill` | your skills settings | by hand, on 1.1.2: loads on a should-load prompt, stays out on a near miss |
 
 For a Claude app, upload `grade.skill` from the [latest release](https://github.com/raymonepping/project_grading/releases/latest) itself, not a zip of `skills/grade/`. Tested on macOS and Linux; Windows is untested.
 
@@ -80,7 +80,7 @@ These are instructions to an agent, not a sandbox: grade code you don't trust in
 
 ## Proof it works
 
-Eleven test cases in [`skills/grade/evals/`](skills/grade/evals/), each with its own small subject, run by fresh agents with and without the skill and judged by Claude Haiku:
+Thirteen test cases in [`skills/grade/evals/`](skills/grade/evals/), each with its own small subject, run by fresh agents with and without the skill and judged by Claude Haiku:
 
 | | Skill version | Date | With the skill | Without |
 | --- | --- | --- | --- | --- |
@@ -93,7 +93,7 @@ The 1.1.7 row covers the ten cases it had; the eleventh scored 15 of 15 with the
 
 ```bash
 make help           # list the targets
-make verify         # check the skill, switch off each check rule to prove a test notices, test the report script and the install paths, match the version
+make verify         # check the skill, switch off each check rule to prove a test notices, test the report script and the install paths, match the version, keep the two READMEs in step
 make package        # dist/grade.skill
 make evals          # the test cases with and without the skill, on Claude (real, billed model runs)
 make evals-codex    # the same cases through Codex, judged by Claude Haiku (real, billed)

@@ -4,7 +4,7 @@ Everything here was measured from 2026-12-25 to 2026-12-27 on one Mac, by runs s
 
 ## Test cases on Claude
 
-Eleven cases in `skills/grade/evals/` (ten until 1.1.9), each with its own synthetic subject in `files/` and four to nine graded statements in `graders/`. `make evals` runs them through Claude Code's `claude plugin eval`: Sonnet, 3 runs per case with the skill and 3 without, each in a fresh sandbox, each statement judged by Haiku with 3 votes.
+Thirteen cases in `skills/grade/evals/` (ten until 1.1.9, eleven until 1.1.11), each with its own synthetic subject in `files/` and four to nine graded statements in `graders/`. `make evals` runs them through Claude Code's `claude plugin eval`: Sonnet, 3 runs per case with the skill and 3 without, each in a fresh sandbox, each statement judged by Haiku with 3 votes.
 
 ### Round 13: the spread, five runs per arm on three cases, 2026-12-27
 

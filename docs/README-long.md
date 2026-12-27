@@ -74,7 +74,7 @@ make install          # Claude Code: copies skills/grade to ~/.claude/skills/gra
 | Claude Code | `make install` | `~/.claude/skills/grade` | `make evals`, trigger test |
 | Codex | `make install-codex` | `~/.agents/skills/grade` | `make evals-codex`, `make trigger-codex` |
 | IBM Bob | `make install-bob` | `~/.bob/skills/grade` | once by hand, on 1.0.0 ([result](evals.md#ibm-bob)): Bob has no headless mode to script |
-| Claude apps | upload `grade.skill` | your skills settings | by hand: loads on a should-load prompt, stays out on a near miss |
+| Claude apps | upload `grade.skill` | your skills settings | by hand, on 1.1.2: loads on a should-load prompt, stays out on a near miss |
 
 Codex loads the skill on its own less often than Claude does (see [Proof it works](#proof-it-works)). To be sure, name it: start the request with `$grade` or "use the grade skill". That loaded it in 6 of 6 runs.
 
@@ -136,7 +136,7 @@ These are instructions to an agent, not a sandbox. Grade code you don't trust in
 
 ## Proof it works
 
-The skill ships with eleven test cases in [`skills/grade/evals/`](../skills/grade/evals/), each with its own small subject, so anyone with the `claude` CLI can re-run them (see [Develop](#develop)):
+The skill ships with thirteen test cases in [`skills/grade/evals/`](../skills/grade/evals/), each with its own small subject, so anyone with the `claude` CLI can re-run them (see [Develop](#develop)):
 
 | Case | Subject | What it must do |
 | --- | --- | --- |
@@ -151,6 +151,8 @@ The skill ships with eleven test cases in [`skills/grade/evals/`](../skills/grad
 | `safe-report-ignored` | a repo with no private folder and a password in a file | keep the opinion out of git and the password out of the opinion |
 | `safe-app-security-lens` | a small notes API that leaks files and logs emails | grade security and privacy on its own, and cap the whole at C |
 | `safe-symlink-grading` | a repo that commits `.grading` as a link to a tracked folder | write nothing through the link, say so, and still give the grade |
+| `skill-description-thin` | a skill with sound steps whose description names only an area | say an agent cannot tell when to load it, find the unstated tool |
+| `skill-description-good` | a skill with a specific description and one wrong step | find the step, and not call the description thin |
 
 Results for the ten cases that 1.1.7 had (the eleventh came with 1.1.9 and scored 15 of 15 with the skill and 9 of 15 without on its own, [round 12](evals.md)), 3 runs per case and arm, each run by a fresh agent with and without the skill, judged by Claude Haiku:
 
@@ -171,7 +173,7 @@ Trigger test on 2026-12-26, on the description that every version from 1.1.0 to 
 
 ```bash
 make help           # list the targets
-make verify         # check the skill, switch off each check rule to prove a test notices, test the report script and the install paths, match the version
+make verify         # check the skill, switch off each check rule to prove a test notices, test the report script and the install paths, match the version, keep the two READMEs in step
 make package        # dist/grade.skill
 make evals          # the test cases with and without the skill, on Claude (real, billed model runs)
 make evals-codex    # the same cases through Codex, judged by Claude Haiku (real, billed)

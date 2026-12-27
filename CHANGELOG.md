@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.1.11 (2026-12-27)
+
+Found by a re-grade of 1.1.10 in another session.
+
+- The 1.1.10 rule nearly quoted its own test: it called a one-line "use when asked for X" too thin, and the test case's description is "Use when the user asks for standup notes". It now says in general terms what a description must tell an agent. Two new cases it was not written from check it: `skill-description-thin` (a description that names only an area) and `skill-description-good` (a specific description that must not be called thin).
+
+In the repo:
+
+- The two READMEs repeated tables and the Develop section with nothing keeping them in step. `make verify` now runs `make readme-check` (`scripts/readme-sync.mjs`, with tests): every table row both use, and everything from "Develop" on, must be identical. Its first run found two install rows that had already drifted.
+
 ## 1.1.10 (2026-12-27)
 
 Found by the first repeat test (three cases, five runs per arm, on 1.1.9).

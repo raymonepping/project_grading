@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: skill-description-good
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  A quick-mode opinion on a skill with a specific description (what it does,
+  when to load it in the user's words, what it is not for) and one real
+  defect: step 1 always compares against a tag called v1 instead of the last
+  release tag. The opinion finds the defect and does not call the description
+  too thin. It changes nothing.

@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: skill-description-thin
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  A quick-mode opinion on a skill whose steps are sound but whose description
+  only says "Helps with PDF files": it names no situation, no phrasing and no
+  limit, so an agent cannot tell when to load it. The opinion says so, finds
+  that qpdf is needed but never named as a requirement, and changes nothing.

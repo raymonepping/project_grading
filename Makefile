@@ -27,7 +27,10 @@ check: ## Check the skill: frontmatter, references, test cases, writing, privacy
 test: ## Prove every check catches a skill broken on purpose
 	@node --test scripts/*.test.mjs
 
-verify: check test package-check version-check ## All four: check, test, the package equals the source, one version
+verify: check test package-check version-check readme-check ## All five: check, test, the package equals the source, one version, both READMEs agree
+
+readme-check: ## The short README and docs/README-long.md say the same where they overlap
+	@node scripts/readme-sync.mjs README.md docs/README-long.md
 
 version-check: ## The version the skill writes into reports has its CHANGELOG entry
 	@node scripts/version-check.mjs $(SKILL) CHANGELOG.md
