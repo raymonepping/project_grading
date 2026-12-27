@@ -53,8 +53,9 @@ export function checkSkill(dir) {
     if (/: /.test(d)) problems.push('description contains ": ", which breaks YAML as a plain value');
   }
 
-  for (const ref of text.matchAll(/`(references\/[^`]+\.md)`/g)) {
-    if (!fs.existsSync(path.join(dir, ref[1]))) problems.push(`SKILL.md points at ${ref[1]}, which does not exist`);
+  // Every reference and script SKILL.md names must ship with it.
+  for (const ref of new Set([...text.matchAll(/\b((?:references|scripts)\/[\w./-]+\.(?:md|mjs|js|sh|py))\b/g)].map((m) => m[1]))) {
+    if (!fs.existsSync(path.join(dir, ref))) problems.push(`SKILL.md points at ${ref}, which does not exist`);
   }
 
   const evals = path.join(dir, 'evals');

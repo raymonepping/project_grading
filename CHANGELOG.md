@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased (repo only; the package is unchanged)
+
+Found by a sixth independent grade (A for the maker, B+ for the public), which tested two claims and found both too strong.
+
+- `make test` claimed to prove every check bites. The grader switched off the lines that hold the rules in `scripts/check.mjs` and 11 went unnoticed. Each now has a broken skill that only it catches, and a new test switches off every rule in turn (19 today) and fails if no broken skill notices. `make check` also fails now when SKILL.md names a script that does not ship.
+- The README said what changed in the skill after 1.1.2 and left out two rules in SKILL.md. It now lists them all, as `git diff v1.1.2 v1.1.7 -- skills/grade` shows them.
+
 ## 1.1.7 (2026-12-27)
 
 Found by a fifth independent grade (B+ for the maker, C for the public). Three grades in a row found a way to lose a file, each time because the code guessed what was its own. It stops guessing. Every fix has a regression test that fails on the old code.

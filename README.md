@@ -156,7 +156,7 @@ Results for all ten cases, 3 runs per case and arm, each run by a fresh agent wi
 | Claude Sonnet, `make evals` | 1.1.2 | 2026-12-27 | 180 of 183 (98%) | 142 of 183 (78%) |
 | Codex gpt-6-luna, `make evals-codex` | 1.1.0 | 2026-12-26 | 161 of 183 (88%) | 108 of 183 (59%) |
 
-The 1.1.2 row joins two runs in one fresh clone: a usage limit cut the first after five cases, and the other five ran again after the reset. The cases have not been rerun on any version after 1.1.2; those versions changed the worked example, one example in SKILL.md, the report script and the installer. Some graders check the skill's own format (its file names, an Overall row that names the lens that capped it), which an agent without the skill has no reason to follow, so part of the gap is format and not judgment.
+The 1.1.2 row joins two runs in one fresh clone: a usage limit cut the first after five cases, and the other five ran again after the reset. The cases have not been rerun on any version after 1.1.2; in the skill itself, those versions changed the worked example, the report script, and four things in SKILL.md: the audience example, a rule to write nothing through a symlinked `.grading/`, the report name for a one-lens grade, and the version it signs with (`git diff v1.1.2 v1.1.7 -- skills/grade`). The installer and the tests changed outside the skill. Some graders check the skill's own format (its file names, an Overall row that names the lens that capped it), which an agent without the skill has no reason to follow, so part of the gap is format and not judgment.
 
 Each round has found something, and each find is a rule now: an agent that rewrote an earlier verdict and said it had left it alone, a test whose service was a stub, and an agent that ran an upload script with `curl` stubbed out instead of asking first. The rounds, the misses and the costs are in [`docs/evals.md`](docs/evals.md).
 
@@ -166,7 +166,7 @@ Trigger test on 2026-12-26, on the description that every version from 1.1.0 to 
 
 ```bash
 make help           # list the targets
-make verify         # check the skill, prove every check bites, test the report script and the install paths, match the version
+make verify         # check the skill, switch off each check rule to prove a test notices, test the report script and the install paths, match the version
 make package        # dist/grade.skill
 make evals          # the test cases with and without the skill, on Claude (real, billed model runs)
 make evals-codex    # the same cases through Codex, judged by Claude Haiku (real, billed)
@@ -175,7 +175,7 @@ make trigger-codex  # does Codex load the skill for docs/trigger-queries.json? (
 
 `make evals` runs each case 3 times with the skill and 3 times without, on Sonnet. It needs the `claude` CLI, signed in; the Codex targets need `codex` as well. The first run in a new clone asks you to trust the folder: answer it, or pass `EVAL_FLAGS=--trust-plugin`. It stops at USD 25 (`MAX_COST=`), keeps its report local in `dist/evals/report.html`, and fails when a case scores below 0.9. With ten cases, a full run took 17 minutes and USD 17.93 on 2026-12-26. Run one billed suite at a time: four at once hit a Claude session limit and turned runs into silent misses. CI runs `make verify` and `make package` on every push and pull request, on Node 22 and the current Node.
 
-`make check` fails on a missing or over-long description, a dead reference, a test case in the wrong format, an em dash, or a private path or name left in the skill. `make test` breaks a skill on purpose for each of those rules and expects the check to catch it. `make version-check` fails when SKILL.md, CHANGELOG.md and `VERSION` name different versions.
+`make check` fails on a missing or over-long description, a dead reference or script, frontmatter it does not allow, a test case in the wrong format, an em dash, or a private path or name left in the skill. `make test` breaks a skill on purpose for each of those rules and expects the check to catch it; then it switches off each rule in `check.mjs` in turn and fails if no broken skill notices. `make version-check` fails when SKILL.md, CHANGELOG.md and `VERSION` name different versions.
 
 ## Limits
 
