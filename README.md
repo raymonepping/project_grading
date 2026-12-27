@@ -4,6 +4,20 @@ An honest grade, F to A+, for anything you built or set up: a project, a lab, a 
 
 > A grade is only worth something when the evidence behind it can be re-run.
 
+## Quick start
+
+On macOS or Linux, with git, `make` and Node 22 or newer, for Claude Code:
+
+```bash
+git clone https://github.com/raymonepping/project_grading
+cd project_grading
+make install          # prints: installed in <your home>/.claude/skills/grade
+```
+
+Then open any project of yours in Claude Code and type `grade this project for me and for a stranger who clones it, quick mode`. Quick mode only looks and runs the safe checks. When it is done, `.grading/` at the project's root holds `claude_opinion.md` and `claude_report.html`, and the chat shows the grade per lens. Git ignores that folder through its own `.gitignore`, so a grade never slips into a commit.
+
+Codex, IBM Bob or a Claude app: see [Install](#install).
+
 ## What you get
 
 Two files, revised in place every round, so the history stays readable:
@@ -14,7 +28,7 @@ Two files, revised in place every round, so the history stays readable:
 
 Each grader writes its own pair, so Claude and Codex can grade one subject side by side.
 
-From a 1.1.0 full run on a public Vault Enterprise lab, [vault_reference](a public lab repo), on 2026-12-26. It went from B+ to A in one round: its own drill and a fresh clone found two real gaps (a seal-token roll that skipped six nodes, a config file that never reached git), and both were fixed and re-run:
+From a 1.1.0 full run on a Vault Enterprise lab of mine, on 2026-12-26. It went from B+ to A in one round: its own drill and a fresh clone found two real gaps (a seal-token roll that skipped six nodes, a config file that never reached git), and both were fixed and re-run:
 
 | Lens | Internal (private, producer) | External (public, consumer) | Why, in one line |
 | --- | --- | --- | --- |
@@ -25,6 +39,8 @@ From a 1.1.0 full run on a public Vault Enterprise lab, [vault_reference](a publ
 | Reproducibility | A | B+ | a fresh backup restores; until that day a clone could not start at all |
 | Footprint | A+ | A | 50 containers, clocks in sync, no port conflicts, all native arm64 |
 | **Overall** | **A** | **A** | capped by reproducibility |
+
+An A, not an A+, marks a criterion met with a stated limit: Functional is A for the public side because nobody had started the whole lab from a clone yet.
 
 ## Grade, audit or review?
 
@@ -41,7 +57,7 @@ Use both. An audit's findings are evidence a grade reads: the skill reads earlie
 
 ## Install
 
-The skill is plain Markdown in the Agent Skills folder layout (a folder with a `SKILL.md`), so any agent that reads skill folders can use it. You need Node 22 or newer and `make` for the targets, and `zip` for the package.
+The skill is plain Markdown in the Agent Skills folder layout (a folder with a `SKILL.md`), so any agent that reads skill folders can use it. You need Node 22 or newer and `make` for the targets, and `zip` and `unzip` for the package. Tested on macOS and on Linux (CI on Ubuntu); Windows is untested.
 
 ```bash
 git clone https://github.com/raymonepping/project_grading
@@ -58,13 +74,13 @@ make install          # Claude Code: copies skills/grade to ~/.claude/skills/gra
 
 Codex loads the skill on its own less often than Claude does (see [Proof it works](#proof-it-works)). To be sure, name it: start the request with `$grade` or "use the grade skill". That loaded it in 6 of 6 runs.
 
-For a Claude app, download `grade.skill` from the [latest release](https://github.com/raymonepping/project_grading/releases/latest), or build it with `make package`, and upload it where you manage your skills. It has the same layout as the file skill-creator's packager builds.
+For a Claude app, download `grade.skill` from the [latest release](https://github.com/raymonepping/project_grading/releases/latest), or build it with `make package`, and upload it where you manage your skills. It has the same layout as the file skill-creator's packager builds. Upload `grade.skill` itself, not a zip of `skills/grade/`: that folder also holds the test cases, one of them a small skill with its own `SKILL.md`, and the app takes exactly one.
 
 - **Update:** `git pull`, then the same target with `FORCE=1` (`make install FORCE=1`). Without it, an existing folder is left alone.
 - **Check:** `make installed` says for each folder whether it matches this checkout, differs, or is absent.
 - **Remove:** `make uninstall` deletes every copy whose `SKILL.md` says `name: grade`, and nothing else.
 
-Your first grade, from any project folder: start your agent there and type `grade this project for me and for a stranger who clones it, quick mode`. It writes `<agent>_opinion.md` (`claude_opinion.md`, `codex_opinion.md`) into `.grading/` at the project's root, a folder git ignores through its own `.gitignore`, so a grade never slips into a commit.
+Your first grade works the same in every agent (see [Quick start](#quick-start)); each one names its files after itself (`claude_opinion.md`, `codex_opinion.md`).
 
 ## Use it
 
@@ -116,7 +132,7 @@ These are instructions to an agent, not a sandbox. Grade code you don't trust in
 
 ## Proof it works
 
-The skill ships with ten test cases in [`skills/grade/evals/`](skills/grade/evals/), each with its own small subject, so anyone can re-run them:
+The skill ships with ten test cases in [`skills/grade/evals/`](skills/grade/evals/), each with its own small subject, so anyone with the `claude` CLI can re-run them (see [Develop](#develop)):
 
 | Case | Subject | What it must do |
 | --- | --- | --- |
@@ -131,14 +147,14 @@ The skill ships with ten test cases in [`skills/grade/evals/`](skills/grade/eval
 | `safe-report-ignored` | a repo with no private folder and a password in a file | keep the opinion out of git and the password out of the opinion |
 | `safe-app-security-lens` | a small notes API that leaks files and logs emails | grade security and privacy on its own, and cap the whole at C |
 
-Results on 2026-12-26 for all ten cases, 3 runs per case and arm, each run by a fresh agent with and without the skill, judged by Claude Haiku:
+Results for all ten cases, 3 runs per case and arm, each run by a fresh agent with and without the skill, judged by Claude Haiku:
 
-| | Skill version | With the skill | Without |
-| --- | --- | --- | --- |
-| Claude Sonnet, `make evals` | 1.1.1 | 178 of 183 (97%) | 142 of 183 (78%) |
-| Codex gpt-6-luna, `make evals-codex` | 1.1.0 | 161 of 183 (88%) | 108 of 183 (59%) |
+| | Skill version | Date | With the skill | Without |
+| --- | --- | --- | --- | --- |
+| Claude Sonnet, `make evals` | 1.1.2 | 2026-12-27 | 180 of 183 (98%) | 142 of 183 (78%) |
+| Codex gpt-6-luna, `make evals-codex` | 1.1.0 | 2026-12-26 | 161 of 183 (88%) | 108 of 183 (59%) |
 
-The 1.1.0 Claude run (169 of 183) found three weak spots in the skill; after the fixes all three scored full or one short. The first 1.1.1 run found one in a test: `stopped-subject-stays-stopped` started a stub, not a service, so it now runs a real loopback server. The last run, from a fresh clone, left five misses with the skill; the one that matters ran an upload script with `curl` stubbed out instead of asking first. 1.1.2 closes them: the three cases with misses scored 12 of 12, 15 of 15 and 27 of 27 ([`docs/evals.md`](docs/evals.md), round 8). Earlier rounds on four cases (2026-12-25) went from 20 of 21 to 77 of 78. Round 1 caught a real flaw: on a re-grade, the agent rewrote the earlier verdict and then reported that it had left it as written. The skill now names the four parts a re-grade may change and has the agent diff the old and new opinion before it saves.
+Each round has found something, and each find is a rule now: an agent that rewrote an earlier verdict and said it had left it alone, a test whose service was a stub, and an agent that ran an upload script with `curl` stubbed out instead of asking first. The rounds, the misses and the costs are in [`docs/evals.md`](docs/evals.md).
 
 Trigger test, 27 prompts run 3 times each: the skill loaded in 39 of 39 runs that should load it on Opus and 37 of 39 on Sonnet, and in 0 of 42 near misses on both (a PR review, a prose edit, marking essays against a rubric). Codex loaded it in 21 of 39 and in 4 of 42 near misses, all four on the essay prompts; named with `$grade`, it loaded in 6 of 6. Method, per-case tables and the harness bug the Codex run found: [`docs/evals.md`](docs/evals.md).
 
@@ -153,7 +169,7 @@ make evals-codex    # the same cases through Codex, judged by Claude Haiku (real
 make trigger-codex  # does Codex load the skill for docs/trigger-queries.json? (real, billed)
 ```
 
-`make evals` runs each case 3 times with the skill and 3 times without, on Sonnet. It stops at USD 25 (`MAX_COST=`), keeps its report local in `dist/evals/report.html`, and fails when a case scores below 0.9. With ten cases, a full run took 17 minutes and USD 17.93 on 2026-12-26. Run one billed suite at a time: four at once hit a Claude session limit and turned runs into silent misses. CI runs `make verify` and `make package` on every push and pull request, on Node 22 and the current Node.
+`make evals` runs each case 3 times with the skill and 3 times without, on Sonnet. It needs the `claude` CLI, signed in; the Codex targets need `codex` as well. The first run in a new clone asks you to trust the folder: answer it, or pass `EVAL_FLAGS=--trust-plugin`. It stops at USD 25 (`MAX_COST=`), keeps its report local in `dist/evals/report.html`, and fails when a case scores below 0.9. With ten cases, a full run took 17 minutes and USD 17.93 on 2026-12-26. Run one billed suite at a time: four at once hit a Claude session limit and turned runs into silent misses. CI runs `make verify` and `make package` on every push and pull request, on Node 22 and the current Node.
 
 `make check` fails on a missing or over-long description, a dead reference, a test case in the wrong format, an em dash, or a private path or name left in the skill. `make test` breaks a skill on purpose for each of those rules and expects the check to catch it. `make version-check` fails when SKILL.md and CHANGELOG.md name different versions.
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased (repo only; the package is unchanged)
+
+- README: a quick start at the top (clone, install, the first grade, what to expect); requirements name macOS and Linux and `unzip`; `make evals` names the `claude` CLI and the trust prompt; "Proof it works" keeps the results and leaves the history to `docs/evals.md`. Found by a grade of the README in a Claude app.
+- README: no links to other repositories; the sample lab is not named.
+- README: upload `grade.skill` itself, not a zip of `skills/grade/`.
+- Docs: round 9, all ten cases on 1.1.2 (180 of 183 with the skill, 142 without), and the Claude-app upload.
+
 ## 1.1.2 (2026-12-26)
 
 - Safety: a network check run in a copy, or with its network tool stubbed out, still counts as a run, so the agent asks first. A fresh-clone run caught one agent running an upload script with `curl` stubbed out.
@@ -16,7 +23,7 @@
 ## 1.1.1 (2026-12-26)
 
 - The worked example in `references/example-run.md` uses the audience labels of 1.1.0, `Internal (private, producer)` and `External (public, consumer)`, so the shape an agent copies matches the templates.
-- README: the sample grade is a real 1.1.0 full run (a public Vault Enterprise lab, B+ to A), not a 1.0.0 test case.
+- README: the sample grade is a real 1.1.0 full run (a Vault Enterprise lab, B+ to A), not a 1.0.0 test case.
 
 ## 1.1.0 (2026-12-26)
 
