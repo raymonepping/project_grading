@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.12 (2026-12-27)
+
+- `SKILL.md` names its version in the frontmatter too (`metadata.version`), so a copy shows what it is without reading the body. The Claude app's "Version" on a skill counts uploads (v9 was the ninth upload, 1.1.11), not this version.
+
+In the repo:
+
+- `make version-check` also fails when `metadata.version` differs from the version the reports name.
+
 ## 1.1.11 (2026-12-27)
 
 Found by a re-grade of 1.1.10 in another session.

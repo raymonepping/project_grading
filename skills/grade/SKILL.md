@@ -2,6 +2,8 @@
 name: grade
 description: Grade anything the user built or set up (a project, repo, app, CLI, lab, platform, cluster, homelab, workstation, dotfiles, dev setup, CI or release pipeline, README or agent skill), F to A+, honestly and on evidence. Load it first, before looking at the subject, whenever the user asks for a grade, a rating, "is this any good", an honest opinion of the whole thing, what an A+ would take, a re-grade after fixes, or a sign-off or approval; also for a grade of one quality of a whole setup (UX, security, reliability, reproducibility). Writes an opinion (audiences, a grade per lens, testable A+ criteria), lifts the grade when asked, and signs off with a graded approval that cites its evidence. Not for reviewing one diff or PR, editing prose, or marking essays against a rubric.
 license: GPL-3.0-only, see LICENSE and NOTICE
+metadata:
+  version: "1.1.12"
 ---
 
 # Grade
@@ -96,7 +98,7 @@ The grade moves only on evidence from the current round. Never raise it for effo
 ```markdown
 # <Agent>'s opinion on <subject>
 
-<What it is, in one line.> Graded for <audience 1> and <audience 2>. First written <date> against <commit, version or the state checked>, by <agent and model> with grade 1.1.11. Each revision updates the status, the grades and the "Where it stands" line; the opinion text from "The short version" on stays as written, so you can check me against it.
+<What it is, in one line.> Graded for <audience 1> and <audience 2>. First written <date> against <commit, version or the state checked>, by <agent and model> with grade 1.1.12. Each revision updates the status, the grades and the "Where it stands" line; the opinion text from "The short version" on stays as written, so you can check me against it.
 
 ## Status
 <date of this revision; one row per issue: # | Lens | Issue | State (open / fixed: how / decided by the maker: what) | Where>
@@ -166,7 +168,7 @@ Update the opinion's status table as each criterion closes.
 ```markdown
 # <Agent>'s approval of <subject>
 
-Written <date>, against <commit, version or state>, by <agent and model> with grade 1.1.11. It follows `<agent>_opinion.md`. Graded for <audiences>. <If you made the changes yourself: "I made these changes myself, so this is a self-review: read the evidence column, not the verdict.">
+Written <date>, against <commit, version or state>, by <agent and model> with grade 1.1.12. It follows `<agent>_opinion.md`. Graded for <audiences>. <If you made the changes yourself: "I made these changes myself, so this is a self-review: read the evidence column, not the verdict.">
 
 ## Grade
 **<overall grade>** (was <previous> on <date>). <one paragraph: why this grade and not the next one up>

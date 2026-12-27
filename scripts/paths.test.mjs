@@ -48,10 +48,11 @@ test('report.mjs writes the HTML from a path with a space and through a symlink'
   fs.rmSync(base, { recursive: true, force: true });
 });
 
-test('version-check fails when VERSION differs from SKILL.md', () => {
+test('version-check fails when VERSION or metadata.version differs from SKILL.md', () => {
   const dir = tmp();
   fs.mkdirSync(path.join(dir, 'grade'));
-  fs.writeFileSync(path.join(dir, 'grade', 'SKILL.md'), 'written with grade 2.0.0\n');
+  const skill = (meta) => fs.writeFileSync(path.join(dir, 'grade', 'SKILL.md'), `---\nname: grade\nmetadata:\n  version: "${meta}"\n---\nwritten with grade 2.0.0\n`);
+  skill('2.0.0');
   fs.writeFileSync(path.join(dir, 'CHANGELOG.md'), '## 2.0.0 (2026-12-27)\n');
   const check = (version) => {
     fs.writeFileSync(path.join(dir, 'VERSION'), version);
@@ -61,6 +62,10 @@ test('version-check fails when VERSION differs from SKILL.md', () => {
   const r = check('1.9.9\n');
   assert.equal(r.status, 1);
   assert.match(r.stdout, /VERSION says 1\.9\.9, SKILL\.md says 2\.0\.0/);
+  skill('1.9.9');
+  const m = check('2.0.0\n');
+  assert.equal(m.status, 1);
+  assert.match(m.stdout, /metadata\.version says 1\.9\.9, the body says 2\.0\.0/);
   fs.rmSync(dir, { recursive: true, force: true });
 });
 
