@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased (repo only; the package is unchanged)
+
+- The README is cut to 1,209 words before "Develop" (it was 2,729), and the full version moved to `docs/README-long.md`, linked from the top.
+- Both use the skill's own fictional worked example as the sample grade. The earlier sample, a grade of one of the maker's labs, was followed by a sentence saying one of its grades was wrong.
+
 ## 1.1.9 (2026-12-27)
 
 The rest of the sixth independent grade's findings.
